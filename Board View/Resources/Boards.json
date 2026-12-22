@@ -1,0 +1,1895 @@
+[
+  {
+    "id": "arduino-uno",
+    "name": "Arduino Uno",
+    "kind": "Microcontroller",
+    "maker": "Arduino",
+    "labels": [
+      "Uno",
+      "UnoBlack",
+      "UnoGreen",
+      "Arduino Uno",
+      "Arduino Uno Black",
+      "Arduino Uno Green",
+      "Arduino Uno R3",
+      "UNO R3"
+    ],
+    "markings": [
+      "UNO",
+      "Arduino UNO",
+      "Uno R3",
+      "Arduino Uno R3",
+      "Uno Rev3"
+    ],
+    "overview": "A general-purpose board for learning electronics. Read a sensor, control an indicator or connect a display using its two rows of headers.",
+    "check": "Check the revision printed on the board. The R4 and compatible boards can have different processors and pin functions.",
+    "reference": "Uno R3",
+    "specs": [
+      {
+        "name": "Processor",
+        "value": "ATmega328P"
+      },
+      {
+        "name": "Clock speed",
+        "value": "16 MHz"
+      },
+      {
+        "name": "Digital I/O",
+        "value": "14"
+      },
+      {
+        "name": "Analog inputs",
+        "value": "6"
+      },
+      {
+        "name": "PWM outputs",
+        "value": "6"
+      }
+    ],
+    "interfaces": [
+      "UART",
+      "I²C",
+      "SPI"
+    ],
+    "projects": [
+      "Show room temperature on a small OLED display.",
+      "Turn distance readings into a row of illuminated LEDs."
+    ],
+    "related": [
+      "dht11",
+      "hc-sr04",
+      "mpu6050",
+      "ssd1306"
+    ],
+    "link": "https://docs.arduino.cc/hardware/uno-rev3/",
+    "datasheet": "https://docs.arduino.cc/resources/datasheets/A000066-datasheet.pdf",
+    "pinout": "A000066"
+  },
+  {
+    "id": "esp32",
+    "name": "ESP32",
+    "kind": "Microcontroller",
+    "maker": "Espressif",
+    "labels": [
+      "ESP32",
+      "ESP32 DevKit",
+      "ESP32 DevKit V1",
+      "ESP32 WROOM 32",
+      "ESP32 DevKitC"
+    ],
+    "markings": [
+      "ESP32",
+      "ESP32-WROOM-32",
+      "ESP32-WROOM-32D",
+      "ESP32-WROOM-32U",
+      "ESP32-WROOM-32E",
+      "ESP32-WROOM-32UE",
+      "ESP-WROOM-32",
+      "ESP32 DEVKIT V1",
+      "ESP32-DevKitC",
+      "ESP32-WROVER",
+      "ESP32-WROVER-B"
+    ],
+    "overview": "A family of wireless microcontrollers. The original ESP32 combines a microcontroller with Wi-Fi and Bluetooth for connected sensor projects.",
+    "check": "Check the full module code and carrier board. C3, S3 and other variants have different features and pin assignments.",
+    "reference": "ESP32-WROOM-32",
+    "specs": [
+      {
+        "name": "Processor",
+        "value": "Dual-core Xtensa LX6"
+      },
+      {
+        "name": "Clock speed",
+        "value": "Up to 240 MHz"
+      },
+      {
+        "name": "Wi-Fi",
+        "value": "2.4 GHz"
+      },
+      {
+        "name": "Bluetooth",
+        "value": "Classic and BLE"
+      }
+    ],
+    "interfaces": [
+      "Wi-Fi",
+      "Bluetooth",
+      "UART",
+      "I²C",
+      "SPI"
+    ],
+    "projects": [
+      "Build a Wi-Fi weather display.",
+      "Stream motion readings over Bluetooth."
+    ],
+    "related": [
+      "bme280",
+      "mpu6050",
+      "ssd1306"
+    ],
+    "link": "https://www.espressif.com/en/products/socs/esp32",
+    "datasheet": "https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf",
+    "pinout": null
+  },
+  {
+    "id": "rpi-4-b",
+    "name": "Raspberry Pi 4 Model B",
+    "kind": "Single-board computer",
+    "maker": "Raspberry Pi",
+    "labels": [
+      "Raspberry Pi 4 B",
+      "Raspberry Pi 4 Model B",
+      "RPi 4 B"
+    ],
+    "markings": [
+      "Raspberry Pi 4 B",
+      "Raspberry Pi 4 Model B"
+    ],
+    "overview": "A Linux computer with dual display outputs, fast USB ports and wired or wireless networking. It can host a dashboard and collect readings from other boards.",
+    "check": "Look for the Model B name and two micro HDMI ports. Check the actual memory capacity in software.",
+    "reference": "Raspberry Pi 4 Model B",
+    "specs": [
+      {
+        "name": "Processor",
+        "value": "Broadcom BCM2711"
+      },
+      {
+        "name": "Clock speed",
+        "value": "1.5–1.8 GHz"
+      },
+      {
+        "name": "USB",
+        "value": "2 × 3.0, 2 × 2.0"
+      },
+      {
+        "name": "Video",
+        "value": "2 × micro HDMI"
+      },
+      {
+        "name": "GPIO header",
+        "value": "40 positions"
+      }
+    ],
+    "interfaces": [
+      "I²C",
+      "SPI",
+      "UART",
+      "Ethernet",
+      "Wi-Fi",
+      "Bluetooth"
+    ],
+    "projects": [
+      "Build a local sensor dashboard.",
+      "Display a rotating photo gallery."
+    ],
+    "related": [
+      "bme280",
+      "mpu6050",
+      "ssd1306"
+    ],
+    "link": "https://www.raspberrypi.com/products/raspberry-pi-4-model-b/",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "arduino-nano",
+    "name": "Arduino Nano",
+    "kind": "Microcontroller",
+    "maker": "Arduino",
+    "labels": [
+      "Arduino Nano",
+      "Nano",
+      "Nano V3",
+      "Arduino Nano V3"
+    ],
+    "markings": [
+      "Arduino Nano",
+      "NANO V3",
+      "Nano V3.0"
+    ],
+    "overview": "A narrow, breadboard-friendly microcontroller board with two parallel pin rows. The classic Nano offers an AVR processor in a compact footprint.",
+    "check": "Confirm that this is the classic Nano. Nano Every and Nano 33 boards use different microcontrollers.",
+    "reference": "Classic Nano",
+    "specs": [
+      {
+        "name": "Processor",
+        "value": "ATmega328"
+      },
+      {
+        "name": "Clock speed",
+        "value": "16 MHz"
+      },
+      {
+        "name": "Digital I/O",
+        "value": "14"
+      },
+      {
+        "name": "Analog inputs",
+        "value": "8"
+      },
+      {
+        "name": "PWM outputs",
+        "value": "6"
+      }
+    ],
+    "interfaces": [
+      "UART",
+      "I²C",
+      "SPI"
+    ],
+    "projects": [
+      "Make a small digital thermometer.",
+      "Record tilt and show a level indicator."
+    ],
+    "related": [
+      "dht11",
+      "mpu6050",
+      "ssd1306"
+    ],
+    "link": "https://docs.arduino.cc/hardware/nano/",
+    "datasheet": "https://docs.arduino.cc/resources/datasheets/A000005-datasheet.pdf",
+    "pinout": "A000005"
+  },
+  {
+    "id": "arduino-mega-2560",
+    "name": "Arduino Mega 2560",
+    "kind": "Microcontroller",
+    "maker": "Arduino",
+    "labels": [
+      "Mega 2560",
+      "Arduino Mega 2560",
+      "Mega 2560 Black",
+      "Arduino Mega 2560 Black",
+      "Mega 2560 Blue",
+      "Arduino Mega 2560 Blue",
+      "Mega 2560 Yellow",
+      "Arduino Mega 2560 Yellow",
+      "Mega 2560 R3"
+    ],
+    "markings": [
+      "MEGA 2560",
+      "Arduino Mega 2560",
+      "MEGA 2560 R3",
+      "Arduino Mega 2560 Rev3"
+    ],
+    "overview": "A larger Arduino board with many digital pins, analog inputs and serial ports. It can read several sensors and update multiple displays at once.",
+    "check": "Verify the 2560 marking. The Due has a similar shape but different electronics.",
+    "reference": "Mega 2560 Rev3",
+    "specs": [
+      {
+        "name": "Processor",
+        "value": "ATmega2560"
+      },
+      {
+        "name": "Clock speed",
+        "value": "16 MHz"
+      },
+      {
+        "name": "Digital I/O",
+        "value": "54"
+      },
+      {
+        "name": "Analog inputs",
+        "value": "16"
+      },
+      {
+        "name": "PWM outputs",
+        "value": "15"
+      }
+    ],
+    "interfaces": [
+      "4 × UART",
+      "I²C",
+      "SPI"
+    ],
+    "projects": [
+      "Make a multi-zone classroom weather station.",
+      "Build a control panel with buttons and displays."
+    ],
+    "related": [
+      "dht11",
+      "hc-sr04",
+      "ssd1306"
+    ],
+    "link": "https://docs.arduino.cc/hardware/mega-2560/",
+    "datasheet": "https://docs.arduino.cc/resources/datasheets/A000067-datasheet.pdf",
+    "pinout": "A000067"
+  },
+  {
+    "id": "esp8266",
+    "name": "ESP8266",
+    "kind": "Microcontroller",
+    "maker": "Espressif",
+    "labels": [
+      "ESP8266",
+      "NodeMCU ESP8266",
+      "ESP8266 NodeMCU",
+      "ESP 12E",
+      "ESP 12F"
+    ],
+    "markings": [
+      "ESP8266",
+      "ESP8266EX",
+      "ESP-12E",
+      "ESP-12F",
+      "ESP-12S",
+      "ESP8266MOD",
+      "NodeMCU ESP8266"
+    ],
+    "overview": "A Wi-Fi microcontroller used on compact modules and development boards such as NodeMCU. It works well for sending periodic measurements to a local network.",
+    "check": "Check the module and board names. Header labels vary between NodeMCU, D1 mini and bare modules.",
+    "reference": "ESP8266EX",
+    "specs": [
+      {
+        "name": "Processor",
+        "value": "Xtensa L106"
+      },
+      {
+        "name": "Clock speed",
+        "value": "Up to 160 MHz"
+      },
+      {
+        "name": "Wi-Fi",
+        "value": "2.4 GHz"
+      },
+      {
+        "name": "ADC resolution",
+        "value": "10 bit"
+      }
+    ],
+    "interfaces": [
+      "Wi-Fi",
+      "SPI",
+      "UART"
+    ],
+    "projects": [
+      "Log light levels to a local web page.",
+      "Build a wireless temperature display."
+    ],
+    "related": [
+      "bme280",
+      "ssd1306"
+    ],
+    "link": "https://www.espressif.com/en/products/socs/esp8266",
+    "datasheet": "https://www.espressif.com/sites/default/files/documentation/0a-esp8266ex_datasheet_en.pdf",
+    "pinout": null
+  },
+  {
+    "id": "arduino-due",
+    "name": "Arduino Due",
+    "kind": "Microcontroller",
+    "maker": "Arduino",
+    "labels": [
+      "Arduino Due",
+      "Due"
+    ],
+    "markings": [
+      "Arduino Due",
+      "Due R3"
+    ],
+    "overview": "A 32-bit Arm board with two digital-to-analog converters and a large set of headers for signal and sound experiments.",
+    "check": "Confirm the SAM3X8E chip and Due label before using its pinout.",
+    "reference": "Arduino Due",
+    "specs": [
+      {
+        "name": "Processor",
+        "value": "SAM3X8E"
+      },
+      {
+        "name": "Clock speed",
+        "value": "84 MHz"
+      },
+      {
+        "name": "Digital I/O",
+        "value": "54"
+      },
+      {
+        "name": "Analog inputs",
+        "value": "12"
+      },
+      {
+        "name": "PWM outputs",
+        "value": "12"
+      }
+    ],
+    "interfaces": [
+      "UART",
+      "I²C",
+      "SPI",
+      "CAN",
+      "USB"
+    ],
+    "projects": [
+      "Build a waveform visualizer.",
+      "Sample several analog signals and plot them on a computer."
+    ],
+    "related": [
+      "mpu6050",
+      "bme280"
+    ],
+    "link": "https://docs.arduino.cc/hardware/due/",
+    "datasheet": "https://docs.arduino.cc/resources/datasheets/A000062-datasheet.pdf",
+    "pinout": "A000056"
+  },
+  {
+    "id": "arduino-leonardo",
+    "name": "Arduino Leonardo",
+    "kind": "Microcontroller",
+    "maker": "Arduino",
+    "labels": [
+      "Arduino Leonardo",
+      "Leonardo"
+    ],
+    "markings": [
+      "Arduino Leonardo",
+      "Leonardo"
+    ],
+    "overview": "An AVR board with built-in USB support. It can present itself to a computer as a keyboard or mouse, which is useful for custom input devices.",
+    "check": "Look for Leonardo on the board. Its USB and serial interfaces differ from those of the Uno.",
+    "reference": "Arduino Leonardo",
+    "specs": [
+      {
+        "name": "Processor",
+        "value": "ATmega32U4"
+      },
+      {
+        "name": "Clock speed",
+        "value": "16 MHz"
+      },
+      {
+        "name": "Digital I/O",
+        "value": "20"
+      },
+      {
+        "name": "Analog inputs",
+        "value": "12"
+      },
+      {
+        "name": "PWM outputs",
+        "value": "7"
+      }
+    ],
+    "interfaces": [
+      "USB",
+      "UART",
+      "I²C",
+      "SPI"
+    ],
+    "projects": [
+      "Make a custom music controller.",
+      "Build a one-button slide remote."
+    ],
+    "related": [
+      "mpu6050",
+      "ssd1306"
+    ],
+    "link": "https://docs.arduino.cc/hardware/leonardo/",
+    "datasheet": null,
+    "pinout": "A000057"
+  },
+  {
+    "id": "arduino-micro",
+    "name": "Arduino Micro",
+    "kind": "Microcontroller",
+    "maker": "Arduino",
+    "labels": [
+      "Arduino Micro",
+      "Micro"
+    ],
+    "markings": [
+      "Arduino Micro"
+    ],
+    "overview": "A small native-USB development board designed to span a breadboard. The processor can handle USB communication directly.",
+    "check": "Check for the Micro name. A Pro Micro can have a different layout.",
+    "reference": "Arduino Micro",
+    "specs": [
+      {
+        "name": "Processor",
+        "value": "ATmega32U4"
+      },
+      {
+        "name": "Clock speed",
+        "value": "16 MHz"
+      },
+      {
+        "name": "Digital I/O",
+        "value": "20"
+      },
+      {
+        "name": "Analog inputs",
+        "value": "12"
+      },
+      {
+        "name": "PWM outputs",
+        "value": "7"
+      }
+    ],
+    "interfaces": [
+      "USB",
+      "UART",
+      "I²C",
+      "SPI"
+    ],
+    "projects": [
+      "Design a compact shortcut pad.",
+      "Create a tilt-controlled drawing tool."
+    ],
+    "related": [
+      "mpu6050",
+      "ssd1306"
+    ],
+    "link": "https://docs.arduino.cc/hardware/micro/",
+    "datasheet": null,
+    "pinout": "A000053"
+  },
+  {
+    "id": "arduino-pro-mini",
+    "name": "Arduino Pro Mini",
+    "kind": "Microcontroller",
+    "maker": "Arduino",
+    "labels": [
+      "Arduino Pro Mini",
+      "Pro Mini"
+    ],
+    "markings": [
+      "Pro Mini",
+      "Arduino Pro Mini"
+    ],
+    "overview": "A compact AVR board without an onboard USB converter, often integrated into battery-powered prototypes.",
+    "check": "Check the clock and version printed on the board. There are both 8 MHz and 16 MHz designs.",
+    "reference": "Pro Mini 328",
+    "specs": [
+      {
+        "name": "Processor",
+        "value": "ATmega328"
+      },
+      {
+        "name": "Clock speed",
+        "value": "8 or 16 MHz"
+      },
+      {
+        "name": "Digital I/O",
+        "value": "14"
+      },
+      {
+        "name": "Analog inputs",
+        "value": "6"
+      },
+      {
+        "name": "PWM outputs",
+        "value": "6"
+      }
+    ],
+    "interfaces": [
+      "UART",
+      "I²C",
+      "SPI"
+    ],
+    "projects": [
+      "Create a portable humidity logger.",
+      "Make a small bicycle tilt indicator."
+    ],
+    "related": [
+      "bme280",
+      "mpu6050"
+    ],
+    "link": "https://docs.arduino.cc/retired/boards/arduino-pro-mini/",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "arduino-zero",
+    "name": "Arduino Zero",
+    "kind": "Microcontroller",
+    "maker": "Arduino",
+    "labels": [
+      "Arduino Zero",
+      "Zero"
+    ],
+    "markings": [
+      "Arduino Zero",
+      "Zero Pro"
+    ],
+    "overview": "A 32-bit Arm development board with onboard debugging and a digital-to-analog output for learning embedded programming.",
+    "check": "Identify the Zero marking and SAMD21 part before using this diagram.",
+    "reference": "Arduino Zero",
+    "specs": [
+      {
+        "name": "Processor",
+        "value": "SAMD21G18"
+      },
+      {
+        "name": "Clock speed",
+        "value": "48 MHz"
+      },
+      {
+        "name": "Digital I/O",
+        "value": "14"
+      },
+      {
+        "name": "Analog inputs",
+        "value": "6"
+      },
+      {
+        "name": "PWM outputs",
+        "value": "10"
+      }
+    ],
+    "interfaces": [
+      "USB",
+      "UART",
+      "I²C",
+      "SPI"
+    ],
+    "projects": [
+      "Plot a motion sensor signal.",
+      "Build a small digital synthesizer."
+    ],
+    "related": [
+      "mpu6050",
+      "bme280"
+    ],
+    "link": "https://docs.arduino.cc/hardware/zero/",
+    "datasheet": null,
+    "pinout": "ABX00003"
+  },
+  {
+    "id": "stm32",
+    "name": "STM32",
+    "kind": "Microcontroller",
+    "maker": "STMicroelectronics",
+    "labels": [
+      "STM32",
+      "STM32F103",
+      "STM32 Blue Pill",
+      "Blue Pill"
+    ],
+    "markings": [
+      "STM32",
+      "STM32F103C8T6",
+      "STM32F103CBT6",
+      "STM32F401RE",
+      "STM32F401RET6",
+      "NUCLEO-F401RE"
+    ],
+    "overview": "A broad family of Arm microcontrollers. Development boards range from small modules to larger Nucleo boards with built-in debugging.",
+    "check": "Read the complete part number. The specifications below apply to one Nucleo example only.",
+    "reference": "NUCLEO-F401RE",
+    "specs": [
+      {
+        "name": "Processor",
+        "value": "STM32F401RE"
+      },
+      {
+        "name": "Core",
+        "value": "Arm Cortex-M4"
+      },
+      {
+        "name": "Clock speed",
+        "value": "Up to 84 MHz"
+      },
+      {
+        "name": "Flash",
+        "value": "512 KB"
+      }
+    ],
+    "interfaces": [
+      "UART",
+      "SPI",
+      "I²C"
+    ],
+    "projects": [
+      "Graph accelerometer data in real time.",
+      "Display air pressure trends on a small screen."
+    ],
+    "related": [
+      "mpu6050",
+      "bme280"
+    ],
+    "link": "https://www.st.com/en/evaluation-tools/nucleo-f401re.html",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "wemos",
+    "name": "Wemos D1 family",
+    "kind": "Microcontroller",
+    "maker": "WEMOS",
+    "labels": [
+      "Wemos",
+      "Wemos D1",
+      "Wemos D1 Mini",
+      "D1 Mini",
+      "LOLIN D1 Mini"
+    ],
+    "markings": [
+      "Wemos",
+      "Wemos D1",
+      "LOLIN D1 mini",
+      "WEMOS D1 mini",
+      "D1 mini"
+    ],
+    "overview": "A line of small Wi-Fi development boards with a system of stackable shields. The classic D1 mini is based on the ESP8266.",
+    "check": "Read the WEMOS or LOLIN model and version. The D1 mini is one example of this family.",
+    "reference": "D1 mini v4",
+    "specs": [
+      {
+        "name": "Processor",
+        "value": "ESP8266EX"
+      },
+      {
+        "name": "Clock speed",
+        "value": "80 or 160 MHz"
+      },
+      {
+        "name": "Flash",
+        "value": "4 MB"
+      },
+      {
+        "name": "Digital I/O",
+        "value": "11"
+      },
+      {
+        "name": "Analog inputs",
+        "value": "1"
+      }
+    ],
+    "interfaces": [
+      "Wi-Fi",
+      "UART",
+      "SPI",
+      "I²C"
+    ],
+    "projects": [
+      "Make a Wi-Fi room monitor.",
+      "Show a daily pressure chart on an OLED."
+    ],
+    "related": [
+      "bme280",
+      "ssd1306"
+    ],
+    "link": "https://www.wemos.cc/en/latest/d1/d1_mini.html",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "rpi-5",
+    "name": "Raspberry Pi 5",
+    "kind": "Single-board computer",
+    "maker": "Raspberry Pi",
+    "labels": [
+      "Raspberry Pi 5",
+      "RPi 5"
+    ],
+    "markings": [
+      "Raspberry Pi 5"
+    ],
+    "overview": "A high-performance Raspberry Pi with a quad-core Cortex-A76 processor and a PCIe interface for expansion.",
+    "check": "Check for Raspberry Pi 5 text and the small power button beside the board edge.",
+    "reference": "Raspberry Pi 5",
+    "specs": [
+      {
+        "name": "Processor",
+        "value": "Broadcom BCM2712"
+      },
+      {
+        "name": "Clock speed",
+        "value": "2.4 GHz"
+      },
+      {
+        "name": "USB",
+        "value": "2 × 3.0, 2 × 2.0"
+      },
+      {
+        "name": "Video",
+        "value": "2 × micro HDMI"
+      },
+      {
+        "name": "GPIO header",
+        "value": "40 positions"
+      }
+    ],
+    "interfaces": [
+      "I²C",
+      "SPI",
+      "UART",
+      "Ethernet",
+      "Wi-Fi",
+      "Bluetooth"
+    ],
+    "projects": [
+      "Create a time-lapse photo station.",
+      "Host an interactive classroom data dashboard."
+    ],
+    "related": [
+      "bme280",
+      "mpu6050",
+      "ssd1306"
+    ],
+    "link": "https://www.raspberrypi.com/products/raspberry-pi-5/",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "rpi-3-b-plus",
+    "name": "Raspberry Pi 3 Model B+",
+    "kind": "Single-board computer",
+    "maker": "Raspberry Pi",
+    "labels": [
+      "Raspberry Pi 3 B+",
+      "Raspberry Pi 3 Model B+",
+      "RPi 3 B+"
+    ],
+    "markings": [
+      "Raspberry Pi 3 B+",
+      "Raspberry Pi 3 Model B+"
+    ],
+    "overview": "An updated Raspberry Pi 3 with dual-band wireless networking. Its full-size HDMI port makes it useful for display projects.",
+    "check": "Read the plus sign after Model B. The original 3B has different networking hardware.",
+    "reference": "Raspberry Pi 3 Model B+",
+    "specs": [
+      {
+        "name": "Processor",
+        "value": "Broadcom BCM2837B0"
+      },
+      {
+        "name": "Clock speed",
+        "value": "1.4 GHz"
+      },
+      {
+        "name": "USB",
+        "value": "4 × 2.0"
+      },
+      {
+        "name": "Video",
+        "value": "HDMI"
+      },
+      {
+        "name": "GPIO header",
+        "value": "40 positions"
+      }
+    ],
+    "interfaces": [
+      "I²C",
+      "SPI",
+      "UART",
+      "Ethernet",
+      "Wi-Fi",
+      "Bluetooth"
+    ],
+    "projects": [
+      "Display a digital timetable.",
+      "Collect humidity data over Wi-Fi."
+    ],
+    "related": [
+      "bme280",
+      "mpu6050",
+      "ssd1306"
+    ],
+    "link": "https://www.raspberrypi.com/products/raspberry-pi-3-model-b-plus/",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "rpi-3-b",
+    "name": "Raspberry Pi 3 Model B",
+    "kind": "Single-board computer",
+    "maker": "Raspberry Pi",
+    "labels": [
+      "Raspberry Pi 3 B",
+      "Raspberry Pi 3 Model B",
+      "RPi 3 B"
+    ],
+    "markings": [
+      "Raspberry Pi 3 B",
+      "Raspberry Pi 3 Model B"
+    ],
+    "overview": "A quad-core Linux board with built-in wireless networking and four USB ports.",
+    "check": "Verify the printed model. The 3B+ has a similar connector layout.",
+    "reference": "Raspberry Pi 3 Model B",
+    "specs": [
+      {
+        "name": "Processor",
+        "value": "Broadcom BCM2837"
+      },
+      {
+        "name": "Clock speed",
+        "value": "1.2 GHz"
+      },
+      {
+        "name": "USB",
+        "value": "4 × 2.0"
+      },
+      {
+        "name": "Video",
+        "value": "HDMI"
+      },
+      {
+        "name": "GPIO header",
+        "value": "40 positions"
+      }
+    ],
+    "interfaces": [
+      "I²C",
+      "SPI",
+      "UART",
+      "Ethernet",
+      "Wi-Fi",
+      "Bluetooth"
+    ],
+    "projects": [
+      "Build a desktop weather station.",
+      "Make a clock that syncs over Wi-Fi."
+    ],
+    "related": [
+      "bme280",
+      "mpu6050",
+      "ssd1306"
+    ],
+    "link": "https://www.raspberrypi.com/products/raspberry-pi-3-model-b/",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "rpi-3-a-plus",
+    "name": "Raspberry Pi 3 Model A+",
+    "kind": "Single-board computer",
+    "maker": "Raspberry Pi",
+    "labels": [
+      "Raspberry Pi 3 A+",
+      "Raspberry Pi 3 Model A+",
+      "RPi 3 A+"
+    ],
+    "markings": [
+      "Raspberry Pi 3 A+",
+      "Raspberry Pi 3 Model A+"
+    ],
+    "overview": "A compact Pi 3 variant with dual-band Wi-Fi and one standard USB port.",
+    "check": "Look for the A+ lettering and single USB socket.",
+    "reference": "Raspberry Pi 3 Model A+",
+    "specs": [
+      {
+        "name": "Processor",
+        "value": "Broadcom BCM2837B0"
+      },
+      {
+        "name": "Clock speed",
+        "value": "1.4 GHz"
+      },
+      {
+        "name": "USB",
+        "value": "1 × 2.0"
+      },
+      {
+        "name": "Video",
+        "value": "HDMI"
+      },
+      {
+        "name": "GPIO header",
+        "value": "40 positions"
+      }
+    ],
+    "interfaces": [
+      "I²C",
+      "SPI",
+      "UART",
+      "Wi-Fi",
+      "Bluetooth"
+    ],
+    "projects": [
+      "Build a compact network display.",
+      "Make a wireless environmental monitor."
+    ],
+    "related": [
+      "bme280",
+      "mpu6050",
+      "ssd1306"
+    ],
+    "link": "https://www.raspberrypi.com/products/raspberry-pi-3-model-a-plus/",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "rpi-2-b",
+    "name": "Raspberry Pi 2 Model B",
+    "kind": "Single-board computer",
+    "maker": "Raspberry Pi",
+    "labels": [
+      "Raspberry Pi 2 B",
+      "Raspberry Pi 2 Model B",
+      "RPi 2 B"
+    ],
+    "markings": [
+      "Raspberry Pi 2 B",
+      "Raspberry Pi 2 Model B"
+    ],
+    "overview": "A quad-core computer for networked projects using wired Ethernet and USB accessories.",
+    "check": "The processor depends on the board revision. Check the model and chip markings.",
+    "reference": "Raspberry Pi 2 Model B",
+    "specs": [
+      {
+        "name": "Processor",
+        "value": "BCM2836 or BCM2837"
+      },
+      {
+        "name": "Clock speed",
+        "value": "900 MHz"
+      },
+      {
+        "name": "USB",
+        "value": "4 × 2.0"
+      },
+      {
+        "name": "Video",
+        "value": "HDMI"
+      },
+      {
+        "name": "GPIO header",
+        "value": "40 positions"
+      }
+    ],
+    "interfaces": [
+      "I²C",
+      "SPI",
+      "UART",
+      "Ethernet"
+    ],
+    "projects": [
+      "Graph readings on a wired network.",
+      "Make a local digital noticeboard."
+    ],
+    "related": [
+      "bme280",
+      "mpu6050",
+      "ssd1306"
+    ],
+    "link": "https://www.raspberrypi.com/products/raspberry-pi-2-model-b/",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "rpi-1-b-plus",
+    "name": "Raspberry Pi 1 Model B+",
+    "kind": "Single-board computer",
+    "maker": "Raspberry Pi",
+    "labels": [
+      "Raspberry Pi 1 B+",
+      "Raspberry Pi 1 Model B+",
+      "RPi 1 B+"
+    ],
+    "markings": [
+      "Raspberry Pi 1 B+",
+      "Raspberry Pi 1 Model B+"
+    ],
+    "overview": "A first-generation board with Ethernet, four USB ports and the expanded 40-position GPIO connector.",
+    "check": "Look for the B+ marking. The earlier Model B has a shorter header.",
+    "reference": "Raspberry Pi 1 Model B+",
+    "specs": [
+      {
+        "name": "Processor",
+        "value": "Broadcom BCM2835"
+      },
+      {
+        "name": "Clock speed",
+        "value": "700 MHz"
+      },
+      {
+        "name": "USB",
+        "value": "4 × 2.0"
+      },
+      {
+        "name": "Video",
+        "value": "HDMI"
+      },
+      {
+        "name": "GPIO header",
+        "value": "40 positions"
+      }
+    ],
+    "interfaces": [
+      "I²C",
+      "SPI",
+      "UART",
+      "Ethernet"
+    ],
+    "projects": [
+      "Build a simple wired data logger.",
+      "Display readings on a local monitor."
+    ],
+    "related": [
+      "bme280",
+      "mpu6050",
+      "ssd1306"
+    ],
+    "link": "https://www.raspberrypi.com/products/raspberry-pi-1-model-b-plus/",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "rpi-1-a-plus",
+    "name": "Raspberry Pi 1 Model A+",
+    "kind": "Single-board computer",
+    "maker": "Raspberry Pi",
+    "labels": [
+      "Raspberry Pi 1 A+",
+      "Raspberry Pi 1 Model A+",
+      "RPi 1 A+"
+    ],
+    "markings": [
+      "Raspberry Pi 1 A+",
+      "Raspberry Pi 1 Model A+"
+    ],
+    "overview": "A compact first-generation Linux board with a single USB port and an expanded GPIO header.",
+    "check": "Check for A+ text and the absence of an Ethernet jack.",
+    "reference": "Raspberry Pi 1 Model A+",
+    "specs": [
+      {
+        "name": "Processor",
+        "value": "Broadcom BCM2835"
+      },
+      {
+        "name": "Clock speed",
+        "value": "700 MHz"
+      },
+      {
+        "name": "USB",
+        "value": "1 × 2.0"
+      },
+      {
+        "name": "Video",
+        "value": "HDMI"
+      },
+      {
+        "name": "GPIO header",
+        "value": "40 positions"
+      }
+    ],
+    "interfaces": [
+      "I²C",
+      "SPI",
+      "UART"
+    ],
+    "projects": [
+      "Build an offline clock.",
+      "Display temperature history on an OLED."
+    ],
+    "related": [
+      "bme280",
+      "mpu6050",
+      "ssd1306"
+    ],
+    "link": "https://www.raspberrypi.com/products/raspberry-pi-1-model-a-plus/",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "rpi-zero-2-w",
+    "name": "Raspberry Pi Zero 2 W",
+    "kind": "Single-board computer",
+    "maker": "Raspberry Pi",
+    "labels": [
+      "Raspberry Pi Zero 2 W",
+      "RPi Zero 2 W"
+    ],
+    "markings": [
+      "Raspberry Pi Zero 2 W"
+    ],
+    "overview": "A tiny four-core Linux computer with wireless networking. It fits compact camera and data logging projects.",
+    "check": "Read the full Zero 2 W label. The Zero W has a different processor.",
+    "reference": "Raspberry Pi Zero 2 W",
+    "specs": [
+      {
+        "name": "Processor",
+        "value": "RP3A0 (quad-core)"
+      },
+      {
+        "name": "Clock speed",
+        "value": "1 GHz"
+      },
+      {
+        "name": "USB",
+        "value": "Micro USB OTG"
+      },
+      {
+        "name": "Video",
+        "value": "Mini HDMI"
+      },
+      {
+        "name": "GPIO header",
+        "value": "40 positions"
+      }
+    ],
+    "interfaces": [
+      "I²C",
+      "SPI",
+      "UART",
+      "Wi-Fi",
+      "Bluetooth"
+    ],
+    "projects": [
+      "Build a portable time-lapse camera.",
+      "Log ambient air quality data."
+    ],
+    "related": [
+      "bme280",
+      "mpu6050",
+      "ssd1306"
+    ],
+    "link": "https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "rpi-zero-w",
+    "name": "Raspberry Pi Zero W",
+    "kind": "Single-board computer",
+    "maker": "Raspberry Pi",
+    "labels": [
+      "Raspberry Pi Zero W",
+      "RPi Zero W"
+    ],
+    "markings": [
+      "Raspberry Pi Zero W"
+    ],
+    "overview": "A small Linux board with wireless connectivity and an unpopulated GPIO footprint.",
+    "check": "Check whether headers have been added since purchase.",
+    "reference": "Raspberry Pi Zero W",
+    "specs": [
+      {
+        "name": "Processor",
+        "value": "Broadcom BCM2835"
+      },
+      {
+        "name": "Clock speed",
+        "value": "1 GHz"
+      },
+      {
+        "name": "USB",
+        "value": "Micro USB OTG"
+      },
+      {
+        "name": "Video",
+        "value": "Mini HDMI"
+      },
+      {
+        "name": "GPIO header",
+        "value": "40 positions"
+      }
+    ],
+    "interfaces": [
+      "I²C",
+      "SPI",
+      "UART",
+      "Wi-Fi",
+      "Bluetooth"
+    ],
+    "projects": [
+      "Make a compact sensor display.",
+      "Record periodic measurements to a local file."
+    ],
+    "related": [
+      "bme280",
+      "mpu6050",
+      "ssd1306"
+    ],
+    "link": "https://www.raspberrypi.com/products/raspberry-pi-zero-w/",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "rpi-zero-wh",
+    "name": "Raspberry Pi Zero WH",
+    "kind": "Single-board computer",
+    "maker": "Raspberry Pi",
+    "labels": [
+      "Raspberry Pi Zero WH",
+      "RPi Zero WH"
+    ],
+    "markings": [
+      "Raspberry Pi Zero WH"
+    ],
+    "overview": "A Zero W supplied with a factory-fitted GPIO header for plugging in add-ons.",
+    "check": "A user-installed header can look similar. Check the packaging to confirm the WH version.",
+    "reference": "Raspberry Pi Zero WH",
+    "specs": [
+      {
+        "name": "Processor",
+        "value": "Broadcom BCM2835"
+      },
+      {
+        "name": "Clock speed",
+        "value": "1 GHz"
+      },
+      {
+        "name": "USB",
+        "value": "Micro USB OTG"
+      },
+      {
+        "name": "Video",
+        "value": "Mini HDMI"
+      },
+      {
+        "name": "GPIO header",
+        "value": "40 positions"
+      }
+    ],
+    "interfaces": [
+      "I²C",
+      "SPI",
+      "UART",
+      "Wi-Fi",
+      "Bluetooth"
+    ],
+    "projects": [
+      "Make a compact sensor display.",
+      "Record periodic measurements to a local file."
+    ],
+    "related": [
+      "bme280",
+      "mpu6050",
+      "ssd1306"
+    ],
+    "link": "https://www.raspberrypi.com/products/raspberry-pi-zero-w/",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "rpi-zero",
+    "name": "Raspberry Pi Zero",
+    "kind": "Single-board computer",
+    "maker": "Raspberry Pi",
+    "labels": [
+      "Raspberry Pi Zero",
+      "RPi Zero"
+    ],
+    "markings": [
+      "Raspberry Pi Zero"
+    ],
+    "overview": "A slim single-core Pi that uses a micro USB data port and a mini HDMI output.",
+    "check": "Check the model name. The Zero W versions add wireless connectivity.",
+    "reference": "Raspberry Pi Zero",
+    "specs": [
+      {
+        "name": "Processor",
+        "value": "Broadcom BCM2835"
+      },
+      {
+        "name": "Clock speed",
+        "value": "1 GHz"
+      },
+      {
+        "name": "USB",
+        "value": "Micro USB OTG"
+      },
+      {
+        "name": "Video",
+        "value": "Mini HDMI"
+      },
+      {
+        "name": "GPIO header",
+        "value": "40 positions"
+      }
+    ],
+    "interfaces": [
+      "I²C",
+      "SPI",
+      "UART"
+    ],
+    "projects": [
+      "Make a compact sensor display.",
+      "Record periodic measurements to a local file."
+    ],
+    "related": [
+      "bme280",
+      "mpu6050",
+      "ssd1306"
+    ],
+    "link": "https://www.raspberrypi.com/products/raspberry-pi-zero/",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "jetson-nano",
+    "name": "Jetson Nano",
+    "kind": "Single-board computer",
+    "maker": "NVIDIA",
+    "labels": [
+      "Jetson Nano",
+      "NVIDIA Jetson Nano"
+    ],
+    "markings": [
+      "Jetson Nano",
+      "NVIDIA Jetson Nano"
+    ],
+    "overview": "A GPU-equipped computing module for running computer vision and machine learning models locally. The carrier board provides external ports.",
+    "check": "Read the module code and carrier revision. Developer kits and production modules can differ.",
+    "reference": "Jetson Nano 4 GB",
+    "specs": [
+      {
+        "name": "CPU",
+        "value": "Quad-core Cortex-A57"
+      },
+      {
+        "name": "GPU",
+        "value": "128-core Maxwell"
+      },
+      {
+        "name": "Memory",
+        "value": "4 GB LPDDR4"
+      }
+    ],
+    "interfaces": [
+      "CSI",
+      "I²C",
+      "SPI",
+      "UART"
+    ],
+    "projects": [
+      "Classify recyclable materials on a tabletop.",
+      "Sort a collection of plant photographs by species."
+    ],
+    "related": [
+      "mpu6050",
+      "bme280"
+    ],
+    "link": "https://developer.nvidia.com/embedded/jetson-nano",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "jetson-tx2",
+    "name": "Jetson TX2",
+    "kind": "Single-board computer",
+    "maker": "NVIDIA",
+    "labels": [
+      "Jetson TX2",
+      "NVIDIA Jetson TX2"
+    ],
+    "markings": [
+      "Jetson TX2",
+      "NVIDIA Jetson TX2"
+    ],
+    "overview": "A GPU-equipped computing module for running computer vision and machine learning models locally. The carrier board provides external ports.",
+    "check": "Read the module code and carrier revision. Developer kits and production modules can differ.",
+    "reference": "Jetson TX2 8 GB",
+    "specs": [
+      {
+        "name": "CPU",
+        "value": "Denver 2 + Cortex-A57"
+      },
+      {
+        "name": "GPU",
+        "value": "256-core Pascal"
+      },
+      {
+        "name": "Memory",
+        "value": "8 GB LPDDR4"
+      }
+    ],
+    "interfaces": [
+      "CSI",
+      "I²C",
+      "SPI",
+      "UART"
+    ],
+    "projects": [
+      "Classify recyclable materials on a tabletop.",
+      "Sort a collection of plant photographs by species."
+    ],
+    "related": [
+      "mpu6050",
+      "bme280"
+    ],
+    "link": "https://developer.nvidia.com/embedded/jetson-tx2",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "telosb",
+    "name": "TelosB",
+    "kind": "Wireless module",
+    "maker": "Crossbow",
+    "labels": [
+      "TelosB",
+      "TelosB Mote"
+    ],
+    "markings": [
+      "TelosB",
+      "TPR2420CA"
+    ],
+    "overview": "A low-power sensor node for studying wireless networks. A microcontroller and short-range radio share a small USB board.",
+    "check": "Check the part code. Sensor population differs across Telos-compatible modules.",
+    "reference": "TelosB TPR2420",
+    "specs": [
+      {
+        "name": "Processor",
+        "value": "MSP430F1611"
+      },
+      {
+        "name": "Radio",
+        "value": "TI CC2420"
+      },
+      {
+        "name": "Band",
+        "value": "2.4 GHz"
+      }
+    ],
+    "interfaces": [
+      "IEEE 802.15.4",
+      "USB"
+    ],
+    "projects": [
+      "Compare temperature across a classroom.",
+      "Study packet delivery at different distances."
+    ],
+    "related": [],
+    "link": "https://www.ti.com/product/CC2420",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "uno-wifi-shield",
+    "name": "Uno Wi-Fi Shield",
+    "kind": "Add-on board",
+    "maker": "Various",
+    "labels": [
+      "Uno WiFi Shield",
+      "Arduino Uno WiFi Shield",
+      "Arduino WiFi Shield"
+    ],
+    "markings": [
+      "WiFi Shield",
+      "Arduino WiFi Shield",
+      "Uno WiFi Shield"
+    ],
+    "overview": "A stackable network add-on for an Arduino-compatible board. The shield handles wireless communication for a sketch running on the host.",
+    "check": "Identify the shield and host separately. This example describes the classic Arduino WiFi Shield.",
+    "reference": "Arduino WiFi Shield",
+    "specs": [
+      {
+        "name": "Radio",
+        "value": "HDG104"
+      },
+      {
+        "name": "Network",
+        "value": "802.11b/g"
+      },
+      {
+        "name": "Storage",
+        "value": "microSD slot"
+      }
+    ],
+    "interfaces": [
+      "SPI",
+      "Wi-Fi"
+    ],
+    "projects": [
+      "Publish classroom temperature readings.",
+      "Build a simple status page."
+    ],
+    "related": [
+      "arduino-uno",
+      "arduino-mega-2560"
+    ],
+    "link": "https://docs.arduino.cc/retired/shields/arduino-wifi-shield/",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "uno-camera-shield",
+    "name": "Uno Camera Shield",
+    "kind": "Add-on board",
+    "maker": "Various",
+    "labels": [
+      "Uno Camera Shield",
+      "Arduino Uno Camera Shield"
+    ],
+    "markings": [
+      "Uno Camera Shield",
+      "ArduCAM Shield"
+    ],
+    "overview": "An expansion board that connects a camera module to an Arduino-compatible host. Some versions buffer images on the shield.",
+    "check": "Read the shield and image sensor model numbers. Resolution, interfaces and pin assignments depend on both parts.",
+    "reference": "Camera shield family",
+    "specs": [
+      {
+        "name": "Form factor",
+        "value": "Stackable shield"
+      },
+      {
+        "name": "Host",
+        "value": "Uno-compatible"
+      },
+      {
+        "name": "Sensor",
+        "value": "Varies by module"
+      }
+    ],
+    "interfaces": [
+      "Model dependent"
+    ],
+    "projects": [
+      "Make a plant growth time-lapse.",
+      "Create a button-operated photo booth."
+    ],
+    "related": [
+      "arduino-uno",
+      "arduino-mega-2560"
+    ],
+    "link": "https://docs.arducam.com/",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "dht11",
+    "name": "DHT11",
+    "kind": "Environmental sensor",
+    "maker": "Aosong",
+    "labels": [],
+    "markings": [
+      "DHT11",
+      "DHT11 Sensor"
+    ],
+    "overview": "A compact digital temperature and humidity sensor, often sold in a perforated blue casing on a three-pin breakout.",
+    "check": "Read the body marking. A bare four-pin device and a breakout can use different layouts.",
+    "reference": "DHT11",
+    "specs": [
+      {
+        "name": "Temperature",
+        "value": "0 to 50 °C"
+      },
+      {
+        "name": "Humidity",
+        "value": "20–80% RH"
+      },
+      {
+        "name": "Sampling",
+        "value": "Up to 1 Hz"
+      }
+    ],
+    "interfaces": [
+      "Single data line"
+    ],
+    "projects": [
+      "Log the temperature of a study area.",
+      "Make a humidity display."
+    ],
+    "related": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "link": "https://learn.adafruit.com/dht/overview",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "bme280",
+    "name": "BME280",
+    "kind": "Environmental sensor",
+    "maker": "Bosch Sensortec",
+    "labels": [],
+    "markings": [
+      "BME280",
+      "BME280 Sensor"
+    ],
+    "overview": "A small digital sensor that measures temperature, humidity and barometric pressure. It is commonly used in weather stations.",
+    "check": "Check the part number. A BMP280 looks similar and lacks a humidity channel.",
+    "reference": "BME280",
+    "specs": [
+      {
+        "name": "Pressure",
+        "value": "300–1100 hPa"
+      },
+      {
+        "name": "Humidity",
+        "value": "0–100% RH"
+      },
+      {
+        "name": "Temperature",
+        "value": "−40 to 85 °C"
+      }
+    ],
+    "interfaces": [
+      "I²C",
+      "SPI"
+    ],
+    "projects": [
+      "Graph changes in air pressure.",
+      "Compare humidity near different plants."
+    ],
+    "related": [
+      "esp32",
+      "rpi-4-b"
+    ],
+    "link": "https://www.bosch-sensortec.com/products/environmental-sensors/humidity-sensors-bme280/",
+    "datasheet": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf",
+    "pinout": null
+  },
+  {
+    "id": "hc-sr04",
+    "name": "HC-SR04",
+    "kind": "Distance sensor",
+    "maker": "Various",
+    "labels": [],
+    "markings": [
+      "HC-SR04",
+      "HCSR04+"
+    ],
+    "overview": "A pair of ultrasonic transducers estimates distance from the travel time of a sound pulse.",
+    "check": "Check the exact module version and match logic levels to the controller.",
+    "reference": "HC-SR04",
+    "specs": [
+      {
+        "name": "Typical range",
+        "value": "2–400 cm"
+      },
+      {
+        "name": "Frequency",
+        "value": "40 kHz"
+      },
+      {
+        "name": "Signals",
+        "value": "Trigger and echo"
+      }
+    ],
+    "interfaces": [
+      "Pulse timing"
+    ],
+    "projects": [
+      "Display the distance to a tabletop object.",
+      "Build a touch-free animation controller."
+    ],
+    "related": [
+      "arduino-uno",
+      "arduino-mega-2560"
+    ],
+    "link": "https://www.sparkfun.com/ultrasonic-distance-sensor-hc-sr04.html",
+    "datasheet": "https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf",
+    "pinout": null
+  },
+  {
+    "id": "mpu6050",
+    "name": "MPU-6050",
+    "kind": "Motion sensor",
+    "maker": "InvenSense",
+    "labels": [],
+    "markings": [
+      "MPU6050",
+      "GY-521"
+    ],
+    "overview": "A six-axis inertial sensor combining a three-axis accelerometer and a three-axis gyroscope.",
+    "check": "Confirm the chip identity. GY-521 is a common carrier and its components may vary.",
+    "reference": "MPU-6050",
+    "specs": [
+      {
+        "name": "Accelerometer",
+        "value": "±2 to ±16 g"
+      },
+      {
+        "name": "Gyroscope",
+        "value": "±250 to ±2000 °/s"
+      },
+      {
+        "name": "Resolution",
+        "value": "16 bit"
+      }
+    ],
+    "interfaces": [
+      "I²C"
+    ],
+    "projects": [
+      "Create a digital spirit level.",
+      "Visualize the movement of a handheld controller."
+    ],
+    "related": [
+      "esp32",
+      "arduino-nano"
+    ],
+    "link": "https://learn.adafruit.com/mpu6050-6-dof-accelerometer-and-gyro/overview",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "pir",
+    "name": "PIR motion sensor",
+    "kind": "Motion sensor",
+    "maker": "Various",
+    "labels": [],
+    "markings": [
+      "HC-SR501"
+    ],
+    "overview": "A passive infrared sensor that responds to changes in infrared energy across its field of view.",
+    "check": "Identify the controller and output pin labels. Adjustment controls vary between modules.",
+    "reference": "PIR motion sensor",
+    "specs": [
+      {
+        "name": "Example module",
+        "value": "HC-SR501"
+      },
+      {
+        "name": "Output",
+        "value": "Digital"
+      },
+      {
+        "name": "Optics",
+        "value": "Fresnel lens"
+      }
+    ],
+    "interfaces": [
+      "Digital output"
+    ],
+    "projects": [
+      "Trigger a welcome animation.",
+      "Light a model room when someone walks past."
+    ],
+    "related": [
+      "arduino-uno",
+      "esp32"
+    ],
+    "link": "https://learn.adafruit.com/pir-passive-infrared-proximity-motion-sensor/overview",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "ssd1306",
+    "name": "SSD1306 OLED",
+    "kind": "Display",
+    "maker": "Solomon Systech",
+    "labels": [],
+    "markings": [
+      "SSD1306",
+      "OLED SSD1306"
+    ],
+    "overview": "A small monochrome display driven by the SSD1306 controller, often used for local measurements and status screens.",
+    "check": "Confirm the controller, display size and interface. An SH1106 display can look almost identical.",
+    "reference": "SSD1306 OLED",
+    "specs": [
+      {
+        "name": "Example panel",
+        "value": "128 × 64 pixels"
+      },
+      {
+        "name": "Color",
+        "value": "Monochrome"
+      },
+      {
+        "name": "Technology",
+        "value": "OLED"
+      }
+    ],
+    "interfaces": [
+      "I²C or SPI"
+    ],
+    "projects": [
+      "Display a scrolling temperature plot.",
+      "Make a miniature desktop clock."
+    ],
+    "related": [
+      "esp32",
+      "arduino-uno"
+    ],
+    "link": "https://learn.adafruit.com/monochrome-oled-breakouts/overview",
+    "datasheet": null,
+    "pinout": null
+  }
+]

@@ -1,9 +1,12 @@
 import SwiftUI
 
-@main struct MyApp: App {
+@main
+struct BoardViewApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .preferredColorScheme(.dark)
+                .tint(Theme.mint)
         }
     }
 }
