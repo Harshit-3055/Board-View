@@ -14,6 +14,30 @@
   <img src="https://img.shields.io/badge/dependencies-none-6BF8AD?style=flat-square&labelColor=0B0D0F" alt="No dependencies">
 </p>
 
+**Jump to:** [Features](#features) · [Getting started](#getting-started) · [Scanning](#how-scanning-works) · [Build tab](#how-the-build-tab-works) · [Gemini](#how-gemini-plans-a-project) · [Wiring checker](#the-wiring-checker) · [Accuracy](#accuracy) · [Code](#project-structure)
+
+## The app at a glance
+
+```mermaid
+flowchart LR
+    A["Scan a part"] --> B["See what it is"]
+    B --> C["Tap: I have this"]
+    C --> D["My Parts"]
+    D --> E["Projects you can build"]
+    F["Type any idea"] --> G["Gemini plans it"]
+    D --> G
+    G --> H["App checks the wiring"]
+    H --> I["Map, steps and code"]
+    E --> I
+```
+
+| Tab | What it's for |
+|---|---|
+| **Scan** | Identify parts with the camera or a photo |
+| **Build** | Keep track of your parts and find projects for them |
+| **Catalog** | Look up 63 boards, sensors and modules |
+| **Saved** | Open your bookmarks |
+
 ## Features
 
 - **Live scanning.** A YOLO11s detector recognizes 61 kinds of boards, sensors, modules and motors.
@@ -29,28 +53,44 @@
 
 ## Getting started
 
-You need a Mac with Xcode 27. There are no packages to install and no API keys to set up.
+You need a Mac with Xcode 27. There are no packages to install.
 
 1. Clone the repository and open `Board View.xcodeproj`.
 2. Select the **Board View** scheme.
 3. To run on an iPhone, choose your team under **Signing & Capabilities** and set a unique bundle identifier.
 4. Run the app and allow camera access.
+5. Optional: [add a Gemini key](#add-a-gemini-key) to plan your own ideas. Everything else works without one.
 
 Hold one part steady in the frame, with its printed name visible if it has one. Tap **Pause scan** to freeze a result or **View details** to open its profile.
 
 The simulator has no rear camera, so the app opens on three pre-labeled sample scans. Use the photo button or **? → Analyze the Uno photo** to run the detector there.
 
-## How it works
+## How scanning works
+
+The app looks at a part in two ways at once: its shape, and the name printed on it.
 
 ```mermaid
 flowchart LR
-    A[Camera or photo] --> B[Square image]
-    B --> C[Shape: YOLO11s with Core ML]
-    B --> D[Printed name: Apple Vision]
-    C --> E[Merge]
+    A["Camera or photo"] --> B["Square image"]
+    B --> C["Shape<br/>YOLO11s with Core ML"]
+    B --> D["Printed name<br/>Apple Vision"]
+    C --> E["Merge"]
     D --> E
-    E --> F[Stabilizer]
-    F --> G[Catalog profile]
+    E --> F["Stabilizer"]
+    F --> G["Catalog profile"]
+```
+
+It then decides how sure it is:
+
+```mermaid
+flowchart TD
+    A["Part found"] --> B{"Name read<br/>from the part?"}
+    B -- Yes --> C["Identified"]
+    B -- No --> D{"Score of 0.75<br/>or more?"}
+    D -- No --> E["Possible match"]
+    D -- Yes --> F{"Another part<br/>scored almost the same?"}
+    F -- No --> C
+    F -- Yes --> E
 ```
 
 - **The printed name wins.** Many boards look alike, so a name read from a part overrides what the detector thinks it looks like. A module's name, such as ESP8266 on a Wemos board, doesn't rename the board it sits on.
@@ -69,13 +109,117 @@ flowchart LR
 
 These are starting values, not measured on iPhone footage.
 
-## Build tab
+## How the Build tab works
 
-Built-in projects live in [`Projects.json`](Board%20View/Resources/Projects.json) and work offline. AI projects use the same format, so both go through the same wiring checker.
+Every project uses one format: parts, wires, steps and code. Built-in projects come from [`Projects.json`](Board%20View/Resources/Projects.json) and work offline. Gemini fills in the same format for new ideas, so both kinds go through the same checker and look the same.
 
-**The wiring checker** looks for pins that don't exist, pins used twice, missing power or ground, short circuits, 5 V on 3.3 V parts, 5 V signals into 3.3 V boards, analog signals on digital pins and motors connected straight to a board. It knows the Uno, Nano, Leonardo, Mega 2560, ESP32, ESP8266 NodeMCU and Wemos D1 mini. For other controllers, the app says the wiring wasn't checked. It can't find every mistake, so compare each pin with your own parts.
+```mermaid
+flowchart TD
+    A["12 built-in projects"] --> C["Project<br/>parts, wires, steps, code"]
+    B["Gemini's answer"] --> C
+    C --> D["Wiring checker"]
+    D --> E["Wiring map"]
+    D --> F["Parts list"]
+    D --> G["Steps to tick off"]
+    D --> H["Starter code"]
+    K["My Parts"] --> F
+    K --> S["Ready to build, or one part away"]
+    A --> S
+```
 
-**To use Gemini in your own build:**
+<p align="center">
+  <img src="docs/images/wiring-map.png" width="46%" alt="Wiring map of the line follower robot, with an Arduino Uno in the middle">
+  &nbsp;
+  <img src="docs/images/wire-list.png" width="42%" alt="Wire list for the card-operated lock, with matching wire colors">
+</p>
+<p align="center"><sub>Drawn by the app's own code: the line follower's wiring map, and the card lock's wire list.</sub></p>
+
+**The map isn't a stored picture.** The app draws it from the parts and wires:
+
+1. The controller goes in the middle, with the other parts on each side.
+2. Parts that connect to each other stay on the same side, so no wire seems to go to the wrong place.
+3. Each wire becomes a curve. Red is power, gray is ground, and other colors are signals.
+4. The board artwork is drawn by code as well.
+
+<details>
+<summary><strong>The 12 built-in projects</strong></summary>
+
+| Project | Level | Time | Main parts |
+|---|---|---|---|
+| Line follower robot | Intermediate | 2 h | Arduino Uno, 2 × TCRT5000, L298N |
+| Parking distance alarm | Beginner | 30 min | Arduino Uno, HC-SR04, buzzer |
+| Room weather display | Beginner | 40 min | Arduino Uno, DHT11, OLED |
+| Thirsty plant alarm | Beginner | 30 min | Arduino Uno, soil moisture sensor, buzzer |
+| Motion alarm | Beginner | 25 min | Arduino Uno, PIR sensor, buzzer |
+| Automatic night light | Beginner | 25 min | Arduino Uno, light sensor, LED |
+| Card-operated lock | Intermediate | 1 h | Arduino Uno, RC522, servo |
+| Joystick servo control | Beginner | 25 min | Arduino Uno, joystick, servo |
+| Sweeping radar | Intermediate | 50 min | Arduino Uno, HC-SR04, servo |
+| Clap switch | Beginner | 25 min | Arduino Uno, sound sensor, LED |
+| Digital spirit level | Intermediate | 45 min | Arduino Uno, MPU-6050, OLED |
+| Wi-Fi thermometer | Intermediate | 45 min | ESP32, DHT11 |
+
+Their wiring passes the checker and their code passes a syntax check. They haven't been compiled with the Arduino tools or built on real parts yet, so check each pin before you connect power.
+
+</details>
+
+## How Gemini plans a project
+
+Gemini sends data, never a picture or a screen design. The app checks that data and draws everything.
+
+```mermaid
+sequenceDiagram
+    actor You
+    participant App as Board View
+    participant AI as Gemini
+    You->>App: Type an idea
+    App->>AI: Idea, your parts, pin list, rules and answer format
+    AI-->>App: Parts, wires, steps and code as JSON
+    App->>App: Check the wiring
+    opt Serious mistakes found
+        App->>AI: List of mistakes, once
+        AI-->>App: Corrected project
+        App->>App: Check again
+    end
+    App->>You: Wiring map, steps, code and any remaining warnings
+```
+
+The request includes a strict answer format, so Gemini fills in fields instead of writing a chat message. A shortened answer looks like this:
+
+```json
+{
+  "title": "Smart dustbin",
+  "controller": "board",
+  "parts": [
+    { "ref": "board", "catalog_id": "arduino-uno", "name": "Arduino Uno", "quantity": 1 },
+    { "ref": "sonar", "catalog_id": "hc-sr04", "name": "Ultrasonic sensor", "quantity": 1 }
+  ],
+  "wires": [
+    { "part": "sonar", "pin": "Trig", "to": "board", "to_pin": "D9" }
+  ],
+  "steps": ["Fix the sensor to the front of the bin."],
+  "code": "..."
+}
+```
+
+`catalog_id` links each part to the app's catalog, which supplies its artwork, details and pin names. If one Gemini model is busy or has reached its limit, the app tries the next one.
+
+### What leaves the iPhone
+
+```mermaid
+flowchart LR
+    subgraph Phone["Stays on the iPhone"]
+        A["Camera frames and photos"]
+        B["Bookmarks, saved projects and progress"]
+    end
+    subgraph Google["Sent to Google, only when you ask for a project"]
+        C["The idea you type"]
+        D["Your parts list"]
+        E["A project you want changed"]
+    end
+```
+
+### Add a Gemini key
 
 1. Create a free key in [Google AI Studio](https://aistudio.google.com/apikey), in a project without billing.
 2. Save it as the only line in `Board View/Resources/GeminiKey.txt`, then build the app.
@@ -86,6 +230,24 @@ Git ignores that file, so a fresh clone has no key and only opens the built-in p
 - **Everyone shares one free limit.** If the wiring checker finds a mistake, the app sends one extra request to fix it.
 - **Age rule.** Google [requires users to be 18 or older](https://ai.google.dev/gemini-api/terms) and doesn't allow the API in apps likely to be used by younger people.
 - **Privacy.** On the free plan, Google may use what people type to improve its products, and people may read it. The app says so under the idea box.
+
+## The wiring checker
+
+The checker uses fixed rules, not AI. It knows the Arduino Uno, Nano, Leonardo and Mega 2560, ESP32, ESP8266 NodeMCU and Wemos D1 mini. For any other controller, the app says the wiring wasn't checked.
+
+| It looks for | Example |
+|---|---|
+| Pins that don't exist | D42 on an Uno |
+| One pin used twice | Two sensors on D9 |
+| Too much voltage | 5 V into an nRF24L01 |
+| Too little voltage | An HC-SR04 on 3.3 V |
+| Signals that can damage the board | A 5 V echo into an ESP32 |
+| Missing power or ground | A sensor with no GND wire |
+| Short circuits | VCC joined to GND |
+| The wrong kind of pin | An analog reading on a digital pin |
+| Motors without a driver | A stepper motor straight on board pins |
+
+It can't find every mistake. Always compare each pin with the labels on your own parts.
 
 ## Accuracy
 
@@ -103,6 +265,36 @@ An informal check on 59 web photos, many without a supported part, gave a more r
 
 ## Project structure
 
+```mermaid
+flowchart TD
+    subgraph Screens
+        A["Scan"]
+        B["Build"]
+        C["Catalog and Saved"]
+    end
+    subgraph Logic
+        D["Scanner and Detector"]
+        E["Workshop and WiringCheck"]
+        F["Kit and Bookmarks"]
+    end
+    subgraph Data
+        G["Core ML model"]
+        H["Boards.json"]
+        I["Projects.json"]
+        J["Storage on the iPhone"]
+    end
+    A --> D --> G
+    D --> H
+    B --> E --> I
+    E --> H
+    E --> K["Gemini"]
+    B --> F
+    A --> F
+    C --> F --> J
+    C --> H
+    E --> J
+```
+
 ```text
 Board View/
 ├── ContentView.swift    Tabs and navigation
@@ -112,6 +304,7 @@ Board View/
 ├── Design/              Theme, logo and code-drawn board art
 └── Resources/           Core ML model, class names, catalog, projects and PDFs
 Tests/                   Logic checks
+docs/                    Pictures for this page
 Tools/                   Check script, photo checker, model converter and icon generator
 ```
 
@@ -135,7 +328,7 @@ xcodebuild -project "Board View.xcodeproj" -scheme "Board View" \
   CODE_SIGNING_ALLOWED=NO build
 ```
 
-The checks run from the command line. The Xcode project has no test target.
+The 232 logic checks cover recognition, the catalog, the wiring checker, the built-in projects and simulated Gemini replies. They run from the command line, because the Xcode project has no test target.
 
 <details>
 <summary><strong>What to test on an iPhone</strong></summary>
