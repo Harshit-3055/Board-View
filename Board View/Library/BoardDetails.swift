@@ -75,6 +75,22 @@ private struct Profile: View {
                     }
                 }
 
+                if let pins = board.pins, !pins.isEmpty {
+                    VStack(alignment: .leading, spacing: 13) {
+                        heading("Connections")
+                        VStack(spacing: 0) {
+                            ForEach(pins.indices, id: \.self) { index in
+                                if index > 0 { Divider() }
+                                connection(pins[index])
+                            }
+                        }
+                        .padding(.horizontal, 16)
+                        .panel(radius: 18)
+                        Text("The pin order varies between makers. Follow the labels on your part, not the order of this list.")
+                            .font(.footnote).foregroundStyle(Theme.muted)
+                    }
+                }
+
                 if !board.projects.isEmpty {
                     VStack(alignment: .leading, spacing: 14) {
                         heading("Project ideas")
@@ -176,7 +192,7 @@ private struct Profile: View {
             .padding(.horizontal, 16)
             .panel(radius: 18)
             if !catalog.labels.isEmpty, Detector.modelURL != nil {
-                Label(catalog.covers(board) ? "Listed in the detector’s classes" : "Catalog reference only",
+                Label(catalog.covers(board) ? "The scanner can recognize this part" : "Not recognized by the scanner yet",
                       systemImage: catalog.covers(board) ? "viewfinder" : "book")
                     .font(.footnote).foregroundStyle(Theme.muted)
             }
@@ -194,6 +210,18 @@ private struct Profile: View {
         }
         .font(.subheadline)
         .padding(.vertical, 14)
+        .accessibilityElement(children: .combine)
+    }
+    private func connection(_ pin: Board.Pin) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 14) {
+            Text(pin.name).font(.system(.subheadline, design: .monospaced).weight(.semibold))
+                .foregroundStyle(Theme.mint)
+                .frame(maxWidth: 118, alignment: .leading)
+            Text(pin.role).font(.subheadline)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.vertical, 12)
         .accessibilityElement(children: .combine)
     }
     private func resource(_ name: String, _ url: URL) -> some View {

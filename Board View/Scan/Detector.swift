@@ -19,6 +19,8 @@ enum DetectorError: LocalizedError {
 }
 
 /// One instance per serial analysis queue. All inference happens locally.
+/// The object detector finds parts by shape and Apple Vision reads the names printed on them.
+/// Without a bundled model, only the printed names are used.
 final class Detector {
     static var modelURL: URL? {
         Bundle.main.url(forResource: "BoardDetector", withExtension: "mlmodelc")
@@ -26,47 +28,51 @@ final class Detector {
 
     private let catalog: Catalog
     private let allowed: Set<String>
-    private let request: VNImageBasedRequest
+    private let shapes: VNCoreMLRequest?
+    private let reader: PrintReader
     private var filter = Stabilizer()
+    private var names = NameTracker()
+    private var latest = [Reading]()
 
     init(catalog: Catalog, modelURL: URL? = Detector.modelURL) throws {
         self.catalog = catalog
         allowed = Set(catalog.labels)
-        if let modelURL {
-            guard !allowed.isEmpty, allowed.count == catalog.labels.count,
-                  !allowed.contains("") else { throw DetectorError.labels }
-            let config = MLModelConfiguration()
-            config.computeUnits = .all
-            let model = try MLModel(contentsOf: modelURL, configuration: config)
-            let description = model.modelDescription
-            let outputs = description.outputDescriptionsByName
-            guard outputs["confidence"] != nil, outputs["coordinates"] != nil else {
-                throw DetectorError.format
-            }
-            // The YOLO11s export pads 32 trained classes to 80 confidence columns.
-            // Keep the trained label order strict and accept only numbered padding.
-            if let declared = description.classLabels as? [String], !declared.isEmpty {
-                guard declared.starts(with: catalog.labels),
-                      declared.enumerated().dropFirst(catalog.labels.count).allSatisfy({
-                          $0.element == String($0.offset)
-                      }) else { throw DetectorError.labels }
-            }
-            let detection = VNCoreMLRequest(model: try VNCoreMLModel(for: model))
-            detection.imageCropAndScaleOption = .scaleFill
-            request = detection
-        } else {
-            let text = VNRecognizeTextRequest()
-            text.recognitionLevel = .accurate
-            text.recognitionLanguages = ["en-US"]
-            text.usesLanguageCorrection = false
-            text.minimumTextHeight = 0.018
-            request = text
+        reader = PrintReader(catalog: catalog, usesShapes: modelURL != nil)
+        guard let modelURL else {
+            shapes = nil
+            return
         }
+        guard !allowed.isEmpty, allowed.count == catalog.labels.count,
+              !allowed.contains("") else { throw DetectorError.labels }
+        let config = MLModelConfiguration()
+        config.computeUnits = .all
+        let model = try MLModel(contentsOf: modelURL, configuration: config)
+        let description = model.modelDescription
+        let outputs = description.outputDescriptionsByName
+        guard outputs["confidence"] != nil, outputs["coordinates"] != nil else {
+            throw DetectorError.format
+        }
+        // The export pads the class columns to a multiple of 80.
+        // Keep the trained label order strict and accept only numbered padding.
+        if let declared = description.classLabels as? [String], !declared.isEmpty {
+            guard declared.starts(with: catalog.labels),
+                  declared.enumerated().dropFirst(catalog.labels.count).allSatisfy({
+                      $0.element == String($0.offset)
+                  }) else { throw DetectorError.labels }
+        }
+        let detection = VNCoreMLRequest(model: try VNCoreMLModel(for: model))
+        detection.imageCropAndScaleOption = .scaleFill
+        shapes = detection
     }
 
-    func reset() { filter.reset() }
+    func reset() {
+        filter.reset()
+        names.reset()
+        latest = []
+    }
 
-    /// Decode at a bounded size and honor EXIF orientation before selecting the visible square.
+    /// Decode at a bounded size, honor EXIF orientation and fit the whole photo in a square.
+    /// The margins use the same gray as the model's training images.
     static func photo(from data: Data) throws -> CGImage {
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
@@ -77,14 +83,26 @@ final class Detector {
               let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else {
             throw DetectorError.unreadable
         }
-        let edge = min(image.width, image.height)
-        let area = CGRect(x: (image.width - edge) / 2, y: (image.height - edge) / 2,
-                          width: edge, height: edge)
-        guard let cropped = image.cropping(to: area) else { throw DetectorError.unreadable }
-        return cropped
+        let side = max(image.width, image.height)
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let canvas = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: 0,
+                                     space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else {
+            throw DetectorError.unreadable
+        }
+        let area = CGRect(x: (side - image.width) / 2, y: (side - image.height) / 2,
+                          width: image.width, height: image.height)
+        let gray: CGFloat = 114.0 / 255
+        canvas.setFillColor(CGColor(srgbRed: gray, green: gray, blue: gray, alpha: 1))
+        canvas.fill(CGRect(x: 0, y: 0, width: side, height: side))
+        // Transparent cutouts would otherwise turn black, which hides the board.
+        canvas.setFillColor(CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1))
+        canvas.fill(area)
+        canvas.draw(image, in: area)
+        guard let result = canvas.makeImage() else { throw DetectorError.unreadable }
+        return result
     }
 
-    // The preview and photo viewer both use a centered, aspect-fill square.
+    // The camera preview shows the same centered square.
     static func square(_ image: CIImage) -> CIImage {
         let e = image.extent
         let side = floor(min(e.width, e.height))
@@ -94,59 +112,80 @@ final class Detector {
             .transformed(by: CGAffineTransform(translationX: -area.minX, y: -area.minY))
     }
 
+    /// Find parts by shape. Printed names arrive separately through `nextTextJob` and `finish`,
+    /// because reading text is too slow to hold up the camera.
     func analyzeFrame(_ square: CIImage, at time: Double) throws -> ScanResult {
-        let matches = try readings(in: square)
-        return filter.push(matches, time: time)
+        guard shapes != nil else {
+            return filter.push(Reading.merge([], with: try reader.marks(in: square)), time: time)
+        }
+        latest = try parts(in: square)
+        return filter.push(names.apply(to: latest, at: time), time: time)
+    }
+
+    struct TextJob {
+        let turn: Int
+        let objects: [Reading]
+    }
+
+    /// The text to look for in the frame just analyzed, if a reading is due.
+    func nextTextJob(at time: Double) -> TextJob? {
+        guard shapes != nil, names.wantsText(at: time, hasObjects: !latest.isEmpty) else { return nil }
+        return TextJob(turn: names.turn, objects: latest)
+    }
+
+    func finish(_ job: TextJob, with marks: [Mark], at time: Double) {
+        names.learn(Reading.merge(job.objects, with: marks), from: job.objects, at: time)
     }
 
     func analyzePhoto(_ square: CIImage) throws -> ScanResult {
-        // A still is one observation, regardless of the number of orientations tried.
-        var single = Stabilizer()
-        single.requiredHits = 1
-        let upright = single.push(try readings(in: square), time: 0)
-        guard request is VNRecognizeTextRequest, upright == .searching else { return upright }
-
-        // Try alternate angles only on imports. Never override an ambiguous result.
-        let center = square.extent.midX
-        for angle: CGFloat in [-.pi / 4, .pi / 4, -.pi / 2, .pi / 2, .pi] {
-            let transform = CGAffineTransform(translationX: center, y: center)
-                .rotated(by: angle).translatedBy(x: -center, y: -center)
-            let rotated = square.transformed(by: transform).cropped(to: square.extent)
-            let hits = try readings(in: rotated).map { reading in
-                Reading(board: reading.board, rawLabel: reading.rawLabel, score: reading.score,
-                        box: Reading.undoRotation(reading.box, radians: angle))
-            }
-            if !hits.isEmpty { return single.push(hits, time: 0) }
+        var objects = try parts(in: square)
+        if shapes != nil, !objects.contains(where: { $0.score >= Stabilizer.stillScore }) {
+            // Small parts can be missed at full size, so look again at the middle.
+            let closer = try parts(in: square, zoomedTo: CGRect(x: 0.14, y: 0.14, width: 0.72, height: 0.72))
+            if closer.contains(where: { $0.score >= Stabilizer.stillScore }) { objects = closer }
         }
-        return .searching
+        // The name may be printed in any direction.
+        let printed = try (0..<4).flatMap { try reader.marks(in: square, turn: $0) }
+        return Stabilizer.still(Reading.merge(objects, with: printed))
     }
 
-    private func readings(in image: CIImage) throws -> [Reading] {
-        let handler = VNImageRequestHandler(ciImage: image, orientation: .up, options: [:])
-        try handler.perform([request])
-        if let features = request.results as? [VNCoreMLFeatureValueObservation], !features.isEmpty {
+    /// Detect parts in one region and return their boxes relative to the whole square.
+    private func parts(in square: CIImage, zoomedTo area: CGRect) throws -> [Reading] {
+        let side = square.extent.width
+        let region = CGRect(x: area.minX * side, y: (1 - area.maxY) * side,
+                            width: area.width * side, height: area.height * side).integral
+        let image = square.cropped(to: region)
+            .transformed(by: CGAffineTransform(translationX: -region.minX, y: -region.minY))
+        return try parts(in: image).map { reading in
+            var moved = reading
+            moved.box = CGRect(x: area.minX + reading.box.minX * area.width,
+                               y: area.minY + reading.box.minY * area.height,
+                               width: reading.box.width * area.width, height: reading.box.height * area.height)
+            return moved
+        }
+    }
+
+    private func parts(in image: CIImage) throws -> [Reading] {
+        guard let shapes else { return [] }
+        try VNImageRequestHandler(ciImage: image, orientation: .up, options: [:]).perform([shapes])
+        let results = shapes.results ?? []
+        if let features = results as? [VNCoreMLFeatureValueObservation], !features.isEmpty {
             return try decodedBoxes(features)
         }
-        var readings = [Reading]()
-        for observation in request.results ?? [] {
-            if let object = observation as? VNRecognizedObjectObservation {
-                guard let label = object.labels.first, label.confidence >= 0.25 else { continue }
-                if !allowed.contains(label.identifier) {
-                    if let index = Int(label.identifier), (catalog.labels.count..<80).contains(index) { continue }
-                    throw DetectorError.unknownLabel(label.identifier)
-                }
-                readings.append(Reading(board: catalog.resolve(label.identifier), rawLabel: label.identifier,
-                                        score: label.confidence, box: Reading.fromVision(object.boundingBox)))
-            } else if let text = observation as? VNRecognizedTextObservation {
-                guard let line = text.topCandidates(1).first,
-                      let board = catalog.readMark(line.string) else { continue }
-                readings.append(Reading(board: board, rawLabel: line.string,
-                                        score: line.confidence, box: Reading.fromVision(text.boundingBox)))
-            } else {
-                throw DetectorError.format
+        return try results.compactMap { observation in
+            guard let object = observation as? VNRecognizedObjectObservation else { throw DetectorError.format }
+            // Label confidences are shares that always add up to 1, even for a weak detection.
+            // The observation's own confidence is the model's real score.
+            guard let label = object.labels.first, object.confidence >= 0.25 else { return nil }
+            if !allowed.contains(label.identifier) {
+                if let index = Int(label.identifier), index >= catalog.labels.count { return nil }
+                throw DetectorError.unknownLabel(label.identifier)
             }
+            let runnerUp = object.labels.dropFirst().first?.confidence ?? 0
+            return Reading(board: catalog.resolve(label.identifier), rawLabel: label.identifier,
+                           score: object.confidence, box: Reading.fromVision(object.boundingBox),
+                           contested: runnerUp > label.confidence * 0.7)
         }
-        return readings
     }
 
     // Vision can also expose the post-NMS features directly. The export uses
@@ -179,5 +218,39 @@ final class Detector {
                                    box: rect.intersection(CGRect(x: 0, y: 0, width: 1, height: 1))))
         }
         return results
+    }
+}
+
+/// Reads catalog names printed on parts. Use one instance per serial queue.
+final class PrintReader {
+    private let catalog: Catalog
+    private let usesShapes: Bool
+    private let text = VNRecognizeTextRequest()
+
+    init(catalog: Catalog, usesShapes: Bool) {
+        self.catalog = catalog
+        self.usesShapes = usesShapes
+        text.recognitionLevel = .accurate
+        text.recognitionLanguages = ["en-US"]
+        text.usesLanguageCorrection = false
+        text.minimumTextHeight = 0.012
+    }
+
+    /// Names printed in the image after rotating it by a number of quarter turns.
+    func marks(in square: CIImage, turn: Int = 0) throws -> [Mark] {
+        let angle = [0, -CGFloat.pi / 2, .pi / 2, .pi][turn]
+        let center = square.extent.midX
+        let image = turn == 0 ? square : square.transformed(by: CGAffineTransform(translationX: center, y: center)
+            .rotated(by: angle).translatedBy(x: -center, y: -center)).cropped(to: square.extent)
+        try VNImageRequestHandler(ciImage: image, orientation: .up, options: [:]).perform([text])
+        return (text.results ?? []).compactMap { observation in
+            guard let line = observation.topCandidates(1).first, line.confidence >= 0.3,
+                  let board = catalog.readBadge(line.string) else { return nil }
+            let box = Reading.fromVision(observation.boundingBox)
+            return Mark(board: board, text: line.string, score: line.confidence,
+                        box: turn == 0 ? box : Reading.undoRotation(box, radians: angle),
+                        standsAlone: line.confidence >= 0.5 && catalog.readMark(line.string) != nil
+                            && (!usesShapes || Board.printKey(line.string).count > 3))
+        }
     }
 }

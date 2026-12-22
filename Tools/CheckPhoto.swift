@@ -34,18 +34,25 @@ import CoreML
         }
         let catalog = Catalog(profiles: profiles, modelLabels: labels)
         let detector = try Detector(catalog: catalog, modelURL: compiled)
-        print(compiled == nil ? "Printed markings" : "Object detector")
+        print(compiled == nil ? "Printed names only" : "Object detector and printed names")
         for path in arguments {
             try autoreleasepool {
                 let url = URL(fileURLWithPath: path)
                 let image = try Detector.photo(from: Data(contentsOf: url))
                 let result = try detector.analyzePhoto(CIImage(cgImage: image))
-                if case .match(let reading) = result {
-                    print("\(url.lastPathComponent) → \(reading.board.name) [\(reading.rawLabel)] score \(reading.score), normalized box \(reading.box)")
-                } else {
-                    print("\(url.lastPathComponent) → No clear match")
+                switch result {
+                case .match(let reading): print("\(url.lastPathComponent) → \(describe(reading))")
+                case .several(let readings):
+                    print("\(url.lastPathComponent) → \(readings.count) parts")
+                    readings.forEach { print("    \(describe($0))") }
+                default: print("\(url.lastPathComponent) → No clear match")
                 }
             }
         }
+    }
+
+    private static func describe(_ reading: Reading) -> String {
+        let basis = reading.evidence == .print ? "printed name" : (reading.isSure ? "shape" : "shape, unsure")
+        return "\(reading.board.name) [\(reading.rawLabel)] \(String(format: "%.2f", reading.score)) by \(basis)"
     }
 }

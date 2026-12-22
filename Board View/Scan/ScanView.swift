@@ -27,6 +27,12 @@ struct ScanView: View {
         return nil
     }
 
+    /// Every part to outline: one from the camera, or several from a photo.
+    private var parts: [Reading] {
+        if case .ready(.several(let parts)) = scanner.state { return parts }
+        return match.map { [$0] } ?? []
+    }
+
     private var currentBoard: Board? {
         if let sampleIndex { return samples[sampleIndex] }
         return match?.board
@@ -48,6 +54,8 @@ struct ScanView: View {
                         .padding(.vertical, 4)
                     if let board = currentBoard {
                         resultCard(board)
+                    } else if !parts.isEmpty {
+                        partsCard
                     } else {
                         guidance
                     }
@@ -70,7 +78,7 @@ struct ScanView: View {
             loading = false
             self.pickerItem = nil
         }
-        .sensoryFeedback(.success, trigger: match != nil) { _, now in now && !scanner.paused }
+        .sensoryFeedback(.success, trigger: !parts.isEmpty) { _, now in now && !scanner.paused }
     }
 
     private var header: some View {
@@ -103,8 +111,8 @@ struct ScanView: View {
                     TargetOverlay(box: CGRect(x: 0.08, y: 0.155, width: 0.84, height: 0.737), locked: true)
                 } else {
                     input
-                    if let match {
-                        TargetOverlay(box: match.box, locked: true)
+                    if !parts.isEmpty {
+                        ForEach(parts.indices, id: \.self) { TargetOverlay(box: parts[$0].box, locked: true) }
                     } else if case .ready = scanner.state, scanner.source == .camera {
                         TargetOverlay(box: CGRect(x: 0.12, y: 0.19, width: 0.76, height: 0.68), locked: false)
                     }
@@ -148,9 +156,12 @@ struct ScanView: View {
                 placeholder("camera.fill", "Camera access is off")
             case .failure:
                 placeholder("exclamationmark.triangle", "Scan unavailable")
-            case .waiting: ProgressView().controlSize(.large)
-            case .ready:
+            case .interrupted:
+                placeholder("video.slash", "Camera in use")
+            case .waiting, .ready, .noPicture:
+                // One case for all three, so the preview stays attached while the camera and model start.
                 if scanner.source == .camera { CameraPreview(session: scanner.session) }
+                if scanner.state == .waiting { ProgressView().controlSize(.large) }
             }
         }
     }
@@ -167,7 +178,9 @@ struct ScanView: View {
         if scanner.paused { return "Paused" }
         if scanner.source == .photo { return "Photo" }
         switch scanner.state {
-        case .ready(.match): return scanner.usesText ? "Text match" : "Identified"
+        case .ready(.match(let match)): return match.isSure ? "Identified" : "Possible match"
+        case .interrupted: return "Camera in use"
+        case .noPicture: return "No picture"
         case .ready(.confirming): return "Hold steady"
         case .ready: return scanner.usesText ? "Reading labels" : "Live scan"
         case .waiting: return "Starting"
@@ -180,7 +193,7 @@ struct ScanView: View {
             HStack(spacing: 7) {
                 Circle().fill(scanner.paused ? Color.orange : Theme.mint).frame(width: 7, height: 7)
                 Text(status)
-                if let match, !scanner.usesText {
+                if let match, match.evidence == .shape {
                     Text(match.score.formatted(.percent.precision(.fractionLength(0))))
                         .foregroundStyle(Theme.mint).monospacedDigit()
                 }
@@ -258,10 +271,7 @@ struct ScanView: View {
                         Text(board.name)
                             .font(.system(.title, weight: .bold)).tracking(-0.8)
                             .multilineTextAlignment(.leading)
-                        if let match, scanner.usesText {
-                            Text("Printed label · \(match.rawLabel)")
-                                .font(.footnote).foregroundStyle(Theme.muted).lineLimit(1)
-                        }
+                        if sampleIndex == nil, let match { evidence(match) }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
@@ -276,25 +286,66 @@ struct ScanView: View {
         .panel()
     }
 
+    /// Say what a result is based on, so a guess never looks like a fact.
+    private func evidence(_ reading: Reading) -> some View {
+        let (icon, text) = reading.evidence == .print
+            ? ("text.viewfinder", "Name read from the board")
+            : reading.isSure ? ("checkmark.circle", "Matched by appearance")
+                : ("questionmark.circle", "Possible match. Check the printed name.")
+        return Label(text, systemImage: icon)
+            .font(.footnote).foregroundStyle(reading.isSure ? Theme.muted : Color.orange)
+            .multilineTextAlignment(.leading)
+    }
+
+    private var partsCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("\(parts.count) parts found").font(.title2.bold()).accessibilityAddTraits(.isHeader)
+            ForEach(parts.indices, id: \.self) { index in
+                let part = parts[index]
+                if index > 0 { Divider().overlay(Theme.edge) }
+                HStack(spacing: 4) {
+                    Button { open(part.board) } label: {
+                        VStack(alignment: .leading, spacing: 8) {
+                            BoardRow(board: part.board)
+                            evidence(part)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    BookmarkButton(board: part.board)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(19)
+        .panel()
+    }
+
     private var message: (String, String) {
         if scanner.paused { return ("Scan paused", "Resume to look for another component.") }
         let photo = scanner.source == .photo
         switch scanner.state {
         case .waiting:
-            return photo ? ("Reading photo", "Looking for a match on this device.") : ("Opening camera", "Center one board in the frame.")
+            return photo ? ("Reading photo", "Looking for a match on this device.") : ("Getting ready", "Center one part in the frame. The first scan after an update can take longer.")
         case .denied:
             return ("Allow camera access", "Enable Camera in Settings, choose a photo or explore the catalog.")
         case .failure(let error):
             return ("Couldn’t scan", error)
+        case .interrupted:
+            return ("Camera in use", "Another app or a call is using the camera. Scanning continues when it's free.")
+        case .noPicture:
+            return ("The camera picture is black", "Make sure nothing covers the back camera. If Apple's Camera app is black too, restart your iPhone.")
         case .ready(.confirming):
             return ("Hold steady", "Checking for a consistent match across frames.")
+        case .ready(.uncertain) where !photo:
+            return ("Not sure yet", "Move closer, keep one part in the middle and show its printed name if it has one.")
         case .ready(.uncertain),
              .ready(.searching) where photo:
-            return ("No clear match", scanner.usesText ? "Use a closer view with one printed model name upright and in focus." : "Try a clearer angle with one board in the center.")
+            return ("No clear match", scanner.usesText ? "Use a closer view with one printed model name upright and in focus." : "Try a closer, sharper photo that shows the printed name.")
         default:
             return scanner.usesText
                 ? ("Center the printed name", "Face the model name toward the camera. Keep it upright, close and in focus.")
-                : ("Center one board", "Fit the whole board inside the frame. Try a closer view or change the angle.")
+                : ("Center one part", "Fit the whole board or module inside the frame. Its printed name helps the most.")
         }
     }
 

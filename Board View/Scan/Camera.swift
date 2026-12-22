@@ -2,13 +2,17 @@ import AVFoundation
 import CoreImage
 import SwiftUI
 import Combine
+import OSLog
+
+/// Camera milestones, visible in Xcode's console when a phone shows no picture.
+private let log = Logger(subsystem: "BoardView", category: "camera")
 
 enum InputSource: Equatable {
     case camera, photo, sample(Int)
 }
 
 enum ScanState: Equatable {
-    case waiting, denied, failure(String), ready(ScanResult)
+    case waiting, denied, interrupted, noPicture, failure(String), ready(ScanResult)
 }
 
 @MainActor
@@ -143,18 +147,39 @@ private final class CameraEngine: NSObject, AVCaptureVideoDataOutputSampleBuffer
     private var lastTime = -Double.infinity
     private var last: (CIImage, ScanResult)?
     private let interval = Detector.modelURL == nil ? 0.20 : 0.125
+    // Text recognition can take a minute to load the first time, so it never runs on the camera queue.
+    private let textQueue = DispatchQueue(label: "BoardView.text", qos: .utility)
+    private let context = CIContext()
+    private var reader: PrintReader?
+    private var isReading = false
+    private var run = 0
+    private var frames = 0
+    private var lastReport = 0.0
+    private var isLoading = false
+    private var blackSince: Double?
+    private var hasRebuilt = false
 
     override init() {
         super.init()
-        for event in [AVCaptureSession.runtimeErrorNotification, AVCaptureSession.wasInterruptedNotification] {
-            NotificationCenter.default.addObserver(self, selector: #selector(interrupted), name: event, object: session)
+        let center = NotificationCenter.default
+        center.addObserver(self, selector: #selector(failed), name: AVCaptureSession.runtimeErrorNotification, object: session)
+        center.addObserver(self, selector: #selector(interrupted), name: AVCaptureSession.wasInterruptedNotification, object: session)
+    }
+
+    @objc private func failed(_ note: Notification) {
+        log.error("Session error: \(String(describing: note.userInfo?[AVCaptureSessionErrorKey]), privacy: .public)")
+        queue.async { [self] in
+            send?(.failure("The camera stopped. Try again."), false)
+            send = nil
         }
     }
 
-    @objc private func interrupted() {
+    /// The session resumes by itself after a call or another app, and the next frame replaces this state.
+    @objc private func interrupted(_ note: Notification) {
+        log.notice("Session interrupted, reason \(String(describing: note.userInfo?[AVCaptureSessionInterruptionReasonKey]), privacy: .public)")
         queue.async { [self] in
-            send?(.failure("Camera interrupted. Close other camera apps and try again."), false)
-            send = nil
+            detector?.reset()
+            send?(.interrupted, false)
         }
     }
 
@@ -162,25 +187,55 @@ private final class CameraEngine: NSObject, AVCaptureVideoDataOutputSampleBuffer
         queue.async { [self] in
             do {
                 if camera == nil { try configure() }
-                if detector == nil { detector = try Detector(catalog: catalog) }
                 detector?.reset()
+                run += 1
+                frames = 0
                 lastTime = -.infinity
                 send = emit
                 if !session.isRunning { session.startRunning() }
-                if !session.isRunning { emit(.failure("The camera couldn’t start. Try again."), false) }
+                log.notice("Session running: \(self.session.isRunning), preset \(self.session.sessionPreset.rawValue, privacy: .public)")
+                if session.isRunning { loadDetector(catalog) }
+                else { emit(.failure("The camera couldn’t start. Try again."), false) }
             } catch { emit(.failure(error.localizedDescription), false) }
+        }
+    }
+
+    /// Preparing the model can take over 30 seconds after an install, so the camera never waits for it.
+    private func loadDetector(_ catalog: Catalog) {
+        guard detector == nil, !isLoading else { return }
+        isLoading = true
+        let began = ProcessInfo.processInfo.systemUptime
+        DispatchQueue.global(qos: .userInitiated).async { [self] in
+            let loaded = Result {
+                (try Detector(catalog: catalog), PrintReader(catalog: catalog, usesShapes: Detector.modelURL != nil))
+            }
+            queue.async { [self] in
+                isLoading = false
+                switch loaded {
+                case .success(let (newDetector, newReader)):
+                    detector = newDetector
+                    reader = newReader
+                    log.notice("Detector ready after \(ProcessInfo.processInfo.systemUptime - began) s")
+                case .failure(let error):
+                    log.error("Detector failed to load: \(error.localizedDescription, privacy: .public)")
+                    send?(.failure(error.localizedDescription), false)
+                    send = nil
+                }
+            }
         }
     }
 
     func stop(freeze: Bool, completion: @escaping (CGImage?, ScanResult?) -> Void) {
         queue.async { [self] in
             send = nil
+            run += 1
             if camera?.isTorchActive == true { _ = changeLight(false) }
             if session.isRunning { session.stopRunning() }
             if freeze, let (frame, result) = last {
-                completion(CIContext().createCGImage(frame, from: frame.extent), result)
+                completion(context.createCGImage(frame, from: frame.extent), result)
             }
             last = nil
+            blackSince = nil
             detector?.reset()
         }
     }
@@ -199,7 +254,7 @@ private final class CameraEngine: NSObject, AVCaptureVideoDataOutputSampleBuffer
         return enabled
     }
 
-    private func configure() throws {
+    private func configure(preset: AVCaptureSession.Preset = .hd1280x720) throws {
         let unavailable = NSError(domain: "BoardView.Camera", code: 1,
                                   userInfo: [NSLocalizedDescriptionKey: "A rear camera is required. Try a photo instead."])
         guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back)
@@ -209,7 +264,7 @@ private final class CameraEngine: NSObject, AVCaptureVideoDataOutputSampleBuffer
         defer { session.commitConfiguration() }
         session.inputs.forEach { session.removeInput($0) }
         session.outputs.forEach { session.removeOutput($0) }
-        if session.canSetSessionPreset(.hd1280x720) { session.sessionPreset = .hd1280x720 }
+        if session.canSetSessionPreset(preset) { session.sessionPreset = preset }
         guard session.canAddInput(input) else { throw unavailable }
         session.addInput(input)
         guard session.canAddOutput(output) else { throw unavailable }
@@ -222,20 +277,105 @@ private final class CameraEngine: NSObject, AVCaptureVideoDataOutputSampleBuffer
         camera = device
     }
 
+    /// Set the camera up again with a different video format, once, if it only sends black frames.
+    private func rebuild() {
+        log.notice("Only black frames for 3 s, so setting the camera up again")
+        let wasLit = camera?.isTorchActive == true
+        session.stopRunning()
+        do {
+            try configure(preset: .high)
+            session.startRunning()
+            if wasLit { _ = changeLight(true) }
+            log.notice("Session running: \(self.session.isRunning), preset \(self.session.sessionPreset.rawValue, privacy: .public)")
+        } catch {
+            send?(.failure(error.localizedDescription), false)
+            send = nil
+        }
+    }
+
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer,
                        from connection: AVCaptureConnection) {
         let now = ProcessInfo.processInfo.systemUptime
-        guard let send, let detector, now - lastTime >= interval,
+        guard let send, now - lastTime >= interval,
               let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
         lastTime = now
+        frames += 1
+        let hasLight = camera?.hasTorch == true
+        if isBlack(pixelBuffer, at: now) {
+            let since = blackSince ?? now
+            blackSince = since
+            if now - since >= 3, !hasRebuilt {
+                hasRebuilt = true
+                let current = run
+                queue.async { [self] in if run == current, self.send != nil { rebuild() } }
+            }
+            // The first frames can be dark while the exposure settles.
+            if now - since >= 1 { send(.noPicture, hasLight); return }
+        } else {
+            blackSince = nil
+        }
+        guard let detector else { send(.waiting, hasLight); return }
         do {
             let square = Detector.square(CIImage(cvPixelBuffer: pixelBuffer))
             let result = try autoreleasepool { try detector.analyzeFrame(square, at: now) }
             last = (square, result)
-            send(.ready(result), camera?.hasTorch == true)
+            send(.ready(result), hasLight)
+            readText(in: square, with: detector, at: now)
         } catch {
+            log.error("Analysis failed: \(error.localizedDescription, privacy: .public)")
             self.send = nil
             send(.failure(error.localizedDescription), false)
+        }
+    }
+
+    /// Sample the brightness across a frame. Black is 16 in this video format, and any real scene
+    /// has brighter spots. The values are logged once a second.
+    private func isBlack(_ buffer: CVPixelBuffer, at now: Double) -> Bool {
+        var low = 255, high = 0, total = 0, count = 0
+        let format = CVPixelBufferGetPixelFormatType(buffer)
+        if format == kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange || format == kCVPixelFormatType_420YpCbCr8BiPlanarFullRange {
+            CVPixelBufferLockBaseAddress(buffer, .readOnly)
+            defer { CVPixelBufferUnlockBaseAddress(buffer, .readOnly) }
+            if let base = CVPixelBufferGetBaseAddressOfPlane(buffer, 0) {
+                let row = CVPixelBufferGetBytesPerRowOfPlane(buffer, 0)
+                for y in stride(from: 0, to: CVPixelBufferGetHeightOfPlane(buffer, 0), by: 40) {
+                    for x in stride(from: 0, to: CVPixelBufferGetWidthOfPlane(buffer, 0), by: 40) {
+                        let value = Int(base.load(fromByteOffset: y * row + x, as: UInt8.self))
+                        low = min(low, value)
+                        high = max(high, value)
+                        total += value
+                        count += 1
+                    }
+                }
+            }
+        }
+        guard count > 0 else { return false }
+        if now - lastReport >= 1 {
+            lastReport = now
+            let average = total / count
+            log.notice("Frame \(self.frames): brightness \(low) to \(high), average \(average), ISO \(self.camera?.iso ?? -1), exposure \(self.camera?.exposureDuration.seconds ?? -1) s, light \(self.camera?.isTorchActive == true), focus \(self.camera?.lensPosition ?? -1), interrupted \(self.session.isInterrupted)")
+        }
+        return high <= 24
+    }
+
+    /// Read printed names in the background, one frame at a time, and hand them back to the detector.
+    private func readText(in square: CIImage, with detector: Detector, at time: Double) {
+        guard !isReading, let reader, let job = detector.nextTextJob(at: time),
+              // Copy the frame, because holding on to camera buffers can stall the feed.
+              let copy = context.createCGImage(square, from: square.extent) else { return }
+        isReading = true
+        let current = run
+        textQueue.async { [self] in
+            // A failed text reading shouldn't stop the detector.
+            let marks = autoreleasepool { (try? reader.marks(in: CIImage(cgImage: copy), turn: job.turn)) ?? [] }
+            queue.async { [self] in
+                isReading = false
+                let now = ProcessInfo.processInfo.systemUptime
+                if now - time > 3 { log.notice("Slow text reading: \(now - time) s") }
+                // Ignore text from an earlier scan or from a frame that is long gone.
+                guard run == current, now - time < 3 else { return }
+                detector.finish(job, with: marks, at: now)
+            }
         }
     }
 }
@@ -246,6 +386,32 @@ final class CameraView: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         updateAngle()
+    }
+
+    func show(_ session: AVCaptureSession) {
+        preview.videoGravity = .resizeAspectFill
+        preview.session = session
+        updateAngle()
+        // The view appears before the camera is set up, so set the angle again once it runs.
+        NotificationCenter.default.addObserver(self, selector: #selector(started),
+                                               name: AVCaptureSession.didStartRunningNotification, object: session)
+    }
+
+    @objc nonisolated private func started() {
+        Task { @MainActor [weak self] in
+            self?.updateAngle()
+            self?.report()
+        }
+    }
+
+    /// Log whether the preview is attached and showing, shortly after the camera starts.
+    func report() {
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(1.5))
+            guard let self else { return }
+            let link = preview.connection
+            log.notice("Preview \(Int(self.bounds.width))x\(Int(self.bounds.height)), in window: \(self.window != nil), showing: \(self.preview.isPreviewing), connection: \(link != nil), active: \(link?.isActive == true), enabled: \(link?.isEnabled == true), angle: \(link?.videoRotationAngle ?? -1)")
+        }
     }
 
     func updateAngle() {
@@ -259,9 +425,7 @@ struct CameraPreview: UIViewRepresentable {
     let session: AVCaptureSession
     func makeUIView(context: Context) -> CameraView {
         let view = CameraView()
-        view.preview.videoGravity = .resizeAspectFill
-        view.preview.session = session
-        view.updateAngle()
+        view.show(session)
         return view
     }
     func updateUIView(_ view: CameraView, context: Context) { view.updateAngle() }

@@ -59,7 +59,7 @@ struct ContentView: View {
             BoardDetails(board: board, catalog: catalog)
         }
         .sheet(isPresented: $guide) {
-            ScanGuide(usesText: scanner.usesText, hasCamera: scanner.hasCamera) {
+            ScanGuide(usesText: scanner.usesText, hasCamera: scanner.hasCamera, catalog: catalog) {
                 scanner.select(.sample(0))
                 guide = false
             } analyzeExample: {

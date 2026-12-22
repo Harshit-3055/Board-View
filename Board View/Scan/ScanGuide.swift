@@ -3,6 +3,7 @@ import SwiftUI
 struct ScanGuide: View {
     let usesText: Bool
     let hasCamera: Bool
+    let catalog: Catalog
     let trySample: () -> Void
     let analyzeExample: () -> Void
     @Environment(\.dismiss) private var dismiss
@@ -14,11 +15,15 @@ struct ScanGuide: View {
                     tip("viewfinder", usesText ? "Printed label mode" : "Board detection",
                         usesText
                             ? "This build uses Apple Vision to read known model names, such as UNO R3 or ESP32. It needs a readable marking. The trained object detector isn’t bundled."
-                            : "YOLO11s runs on this iPhone. It recognizes 32 trained classes across 29 board and shield families. Live results need three matching frames. The six other catalog entries are reference only.")
-                    tip("camera", "Frame a single board",
-                        usesText ? "Keep the printed name upright and close. Move away from glare. The green outline shows the lettering that matched." : "Center the whole board against a simple background. Keep it steady and try another angle if the result is unclear.")
+                            : "This iPhone recognizes \(catalog.labels.count) kinds of boards, sensors and modules. It also reads the names printed on them, which settles most look-alikes.")
+                    if !usesText {
+                        tip("checkmark.seal", "How sure is it?",
+                            "“Identified” means the name was read or the match is strong. “Possible match” is a guess, so check the board. Parts outside the list can get a wrong name.")
+                    }
+                    tip("camera", "Frame one part",
+                        usesText ? "Keep the printed name upright and close. Move away from glare. The green outline shows the lettering that matched." : "Center the whole part on a plain background and hold steady. If the result is unclear, move closer or show the side with the printed name.")
                     tip("photo.on.rectangle", "Scan a photo",
-                        "Choose a photo with the board in the center. A photo gives a single reading. Confirm the revision on the board before using a pinout.")
+                        "Choose a sharp photo. If it shows several parts, each one is listed. Confirm the revision on the board before using a pinout.")
                     tip("lock", "On this device",
                         "Frames and photos are analyzed locally. Board View doesn’t save them to your library or upload them. Only your bookmarks are stored.")
                     Divider()
@@ -34,7 +39,8 @@ struct ScanGuide: View {
                         Text("Credits").font(.headline)
                         Text("[Uno photo](https://commons.wikimedia.org/wiki/File:Arduino-uno-perspective-transparent.png) by Creative Tools, cutout by JotaCartas · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)")
                         Text("Pinouts by [Arduino](https://docs.arduino.cc/) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)")
-                        Text("Board families based on the [IoTKITs class list](https://pmc.ncbi.nlm.nih.gov/articles/PMC12149570/).")
+                        Text("IoT Component Recognizer v1 trained by Shreya Singh with [Ultralytics YOLO11](https://github.com/ultralytics/ultralytics) (AGPL-3.0).")
+                        Text("Training photos include [IoTKITs](https://pmc.ncbi.nlm.nih.gov/articles/PMC12149570/) (CC BY 4.0) and public Roboflow Universe datasets.")
                     }
                     .font(.footnote)
                     .foregroundStyle(Theme.muted)

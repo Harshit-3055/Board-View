@@ -5,7 +5,7 @@
 <h1 align="center">Board View</h1>
 
 <p align="center">
-  Point your iPhone at an electronics board to identify it, then see its specs and pinout. Everything runs on the device.
+  Point your iPhone at a board, sensor or module to identify it, then see its specs and connections. Everything runs on the device.
 </p>
 
 <p align="center">
@@ -16,11 +16,12 @@
 
 ## Features
 
-- **Live scanning.** A bundled YOLO11s detector looks for 32 trained classes, covering 29 board and shield families.
-- **Photo scanning.** Pick a picture from your library and run the same detector on it.
-- **Offline catalog.** Browse 35 boards, sensors and modules with specs, project ideas and compatible parts. Search by name, processor or protocol.
-- **Pinouts.** Seven official Arduino PDFs are included, along with interactive Raspberry Pi and ESP32 header maps.
-- **Bookmarks.** Save components for quick access.
+- **Live scanning.** A YOLO11s detector recognizes 61 kinds of boards, sensors, modules and motors.
+- **Reads the print too.** The app also reads the name on the part, which settles most look-alikes.
+- **Photo scanning.** Pick a picture and get every part found in it.
+- **Honest results.** Strong matches say "Identified". Guesses say "Possible match" and ask you to check the board.
+- **Offline catalog.** 63 profiles with specs, project ideas and compatible parts. Search by name, processor or protocol.
+- **Connections and pinouts.** Pin names and roles for every module, seven official Arduino PDFs, and interactive Raspberry Pi and ESP32 header maps.
 - **Private by design.** Frames and photos are never uploaded. Only your bookmarks are stored.
 
 ## Getting started
@@ -32,53 +33,64 @@ You need a Mac with Xcode 27. There are no packages to install and no API keys t
 3. To run on an iPhone, choose your team under **Signing & Capabilities** and set a unique bundle identifier.
 4. Run the app and allow camera access.
 
-Hold one board steady in the frame. Tap **Pause scan** to freeze a result or **View details** to open its profile.
+Hold one part steady in the frame, with its printed name visible if it has one. Tap **Pause scan** to freeze a result or **View details** to open its profile.
 
-The simulator has no rear camera, so the app opens on three pre-labeled sample scans. Use the photo button to run the detector there.
+The simulator has no rear camera, so the app opens on three pre-labeled sample scans. Use the photo button or **? → Analyze the Uno photo** to run the detector there.
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    A[Camera or photo] --> B[Centered square crop]
-    B --> C{Model bundled?}
-    C -- Yes --> D[YOLO11s with Core ML]
-    C -- No --> E[Printed text with Vision]
-    D --> F[Stabilizer]
-    E --> F
+    A[Camera or photo] --> B[Square image]
+    B --> C[Shape: YOLO11s with Core ML]
+    B --> D[Printed name: Apple Vision]
+    C --> E[Merge]
+    D --> E
+    E --> F[Stabilizer]
     F --> G[Catalog profile]
 ```
 
-The stabilizer decides when a result is reliable enough to show:
+- **The printed name wins.** Many boards look alike, so a name read from a part overrides what the detector thinks it looks like. A module's name, such as ESP8266 on a Wemos board, doesn't rename the board it sits on.
+- **Camera.** The detector runs on up to 8 frames per second. Text is read about twice a second until a name is found, trying a different direction each time.
+- **Photos.** The whole photo is used, with margins added to make it square. Text is read in all four directions. If nothing clear is found, the detector looks again at the middle.
+- **No model.** If the model is removed, the app uses printed names only.
 
 | Setting | Value |
 |---|---|
-| Minimum score | 0.65 |
+| Minimum score, camera | 0.50 |
+| Minimum score, photo | 0.40 |
+| Score for "Identified" without a printed name | 0.75 |
 | Matching camera frames in a row | 3 |
-| Longest gap between frames | 0.55 s |
+| Longest gap between frames | 0.8 s |
 | Minimum box overlap between frames | 0.35 IoU |
-| Sampling rate | Up to 8 fps with the model, 5 fps with text |
 
-A photo needs only one reading. A second strong subject or a close competing family gives "No clear match" instead of a guess. These are starting values, not measured accuracy.
+These are starting values, not measured on iPhone footage.
+
+## Accuracy
+
+The model scores 0.953 mAP50 on its validation set. Its documentation calls that optimistic, because those photos come from the same sources as the training photos.
+
+An informal check on 59 web photos, many without a supported part, gave a more realistic picture. The app gave 23 confident answers, of which 18 were right and 5 were wrong. Weaker guesses were marked "Possible match".
 
 ## Known limitations
 
-- **The bundled Uno photo isn't recognized yet.** **Analyze the Uno photo** in the scan guide currently finds no match. When the same photo is placed on a white background, the model labels it an Arduino Leonardo.
-- **Accuracy hasn't been measured on real-world photos.** Treat a match as a suggestion and check the markings on the board.
-- **A match names a family, not a revision.** Confirm the printed revision before you use a pinout.
-- **Six catalog entries are reference only.** The detector isn't trained on the DHT11, BME280, HC-SR04, MPU6050, PIR sensor or SSD1306.
+- **ESP32, NodeMCU and Wemos boards** are often taken for an Arduino Nano or Uno when no printed name is visible, for example from the back.
+- **Parts outside the 61 classes** can get a wrong name, sometimes with a high score.
+- **Weakest classes:** piezo buzzer, servo motor, TCRT5000, IR sensor, keypad and gas sensor. STM32 had only about 14 training photos.
+- **A match names a family, not a revision.** Confirm the printed name before wiring anything. Pin order varies between makers.
+- **BME280 and MPU-6050** are in the catalog, but the detector isn't trained on them. The app can still read their printed names.
 
 ## Project structure
 
 ```text
 Board View/
 ├── ContentView.swift    Tabs and navigation
-├── Scan/                Camera, detector, stabilizer and scan screen
+├── Scan/                Camera, detector, text reading, stabilizer and scan screen
 ├── Library/             Catalog, search, bookmarks, details and pinouts
 ├── Design/              Theme, logo and code-drawn board art
 └── Resources/           Core ML model, class names, catalog data and PDFs
 Tests/                   Logic checks
-Tools/                   Check script, photo checker, icon generator and export notebook
+Tools/                   Check script, photo checker, model converter and icon generator
 ```
 
 ## Run the checks
@@ -89,7 +101,7 @@ Run these from the project root:
 # Logic checks
 Tools/check.sh
 
-# Run the detector on a photo from your Mac
+# Run the full recognizer on photos from your Mac
 Tools/check.sh --model "Board View/Resources/BoardDetector.mlpackage" /path/to/board.jpg
 
 # Read printed markings instead
@@ -109,39 +121,50 @@ The checks run from the command line. The Xcode project has no test target.
 - Compare the same centered photo in the app and the Mac photo checker.
 - Move a board near each edge of the preview, cover it, then remove it.
 - Try an empty desk, unrelated objects, two boards at once, low light and different revisions.
+- Check that small modules look sharp, and note how close you can hold them.
 - Deny camera access, leave the Scan tab, send the app to the background and take a phone call.
 - Pause a result and resume it.
-- Record timing, misses and false positives in the `phone_checks.csv` file from the model export.
+- Note the time to a result, misses and wrong names.
 
 </details>
 
 ## Replace the model
 
-1. Train a detector, then run the [export notebook](Tools/IoTKITs_iOS_Export.ipynb) on your own trusted `best.pt`. It creates a 640 × 640 Core ML model with built-in non-maximum suppression and a matching label list.
-2. Put `BoardDetector.mlpackage` and `class_names.json` in [`Board View/Resources`](Board%20View/Resources). Always replace both together.
-3. Compare the exported labels with `labels` in [`Boards.json`](Board%20View/Resources/Boards.json). A label with no match still appears under its raw name.
-4. Rebuild and confirm that the scan guide says **Board detection**.
+You need [uv](https://docs.astral.sh/uv/) and a trained YOLO11 detection checkpoint with its list of class names. Only use a checkpoint you trust, because loading one can run code.
+
+```sh
+uv run Tools/export_model.py path/to/best.pt path/to/class_names.json
+```
+
+The script converts the model, checks its class order and format, and replaces `BoardDetector.mlpackage` and `class_names.json` in [`Board View/Resources`](Board%20View/Resources). Then:
+
+1. Add a profile to [`Boards.json`](Board%20View/Resources/Boards.json) for each new class, with the class name in `labels`. A class with no profile still appears under its raw name.
+2. Run `Tools/check.sh`. The class counts in [`Tests/main.swift`](Tests/main.swift) describe the current model, so update them.
+3. Rebuild the app.
 
 <details>
 <summary><strong>Model and label details</strong></summary>
 
 - The app expects Core ML outputs named `confidence` and `coordinates`. An incompatible model, missing labels or an unexpected class shows an error.
-- The model has 80 output columns. The first 32 are trained classes and the other 48 are padding.
-- Color variants of the Uno and Mega share one profile.
-- A trailing dash in four Raspberry Pi labels stands for the plus variant, so `Raspberry Pi 3 B-` means 3 B+.
-- `markings` in `Boards.json` lists the printed names that text recognition accepts. Editing it doesn't teach the detector a new class.
-- To use text recognition only, remove both files and rebuild.
+- The model has 80 output columns. The first 61 are trained classes and the rest are padding added by the export.
+- Vision's label confidence is a share between classes and always adds up to 1. The app uses the observation's own confidence, which is the model's real score.
+- In `Boards.json`, `markings` lists printed names that identify a part. `badges` lists short names, such as "DUE", that count only on a part the detector has found. `carries` lists modules mounted on a board.
+- Editing these lists doesn't teach the detector a new class.
 
 </details>
 
 ## Credits
 
-- **Classes:** [IoTKITs dataset paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC12149570/).
-- **Starter:** the app is based on the BoardLens starter and export notebook.
+- **Model:** IoT Component Recognizer v1, trained by Shreya Singh with [Ultralytics YOLO11](https://github.com/ultralytics/ultralytics).
+- **Training data:** [IoTKITs](https://pmc.ncbi.nlm.nih.gov/articles/PMC12149570/) (CC BY 4.0), Microcontroller Boards Damage Detection (Mendeley Data), [rbt22ar047's Arduino+esp+raspberryPI](https://universe.roboflow.com/) (CC BY 4.0) and six more Roboflow Universe projects: sensor-detector, yolo-iotmachine, electronic-component-identifier, componentestcc, detector-de-componentes-electronicos and iot-components-learning.
+- **Starter:** the app is based on the BoardLens starter.
 - **Arduino Uno photo:** [original](https://commons.wikimedia.org/wiki/File:Arduino-uno-perspective-transparent.png) by Creative Tools, transparent version by JotaCartas, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Bundled unchanged.
 - **Arduino pinouts:** [Uno R3](https://docs.arduino.cc/resources/pinouts/A000066-full-pinout.pdf), [Mega](https://docs.arduino.cc/resources/pinouts/A000067-full-pinout.pdf), [Nano](https://docs.arduino.cc/resources/pinouts/A000005-full-pinout.pdf), [Due](https://docs.arduino.cc/resources/pinouts/A000056-full-pinout.pdf), [Leonardo](https://docs.arduino.cc/resources/pinouts/A000057-full-pinout.pdf), [Micro](https://docs.arduino.cc/resources/pinouts/A000053-full-pinout.pdf) and [Zero](https://docs.arduino.cc/resources/pinouts/ABX00003-full-pinout.pdf), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Bundled unchanged.
 - **Header maps:** [Raspberry Pi documentation](https://www.raspberrypi.com/documentation/computers/raspberry-pi.html#gpio), [Pinout.xyz](https://pinout.xyz/) and the [Espressif DevKitC V4 guide](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html).
 
 ## License
 
-No license has been chosen for this project yet. Third-party material keeps its own terms, listed above. The bundled model was trained with [Ultralytics](https://ultralytics.com/license) YOLO11s, and its metadata declares AGPL-3.0.
+No license has been chosen for this project yet. Third-party material keeps its own terms, listed above. Two points to settle before publishing:
+
+- The model was trained with [Ultralytics](https://ultralytics.com/license) YOLO11s, which is AGPL-3.0.
+- The licenses of the Microcontroller Boards Damage Detection set and the six extra Roboflow projects haven't been checked.

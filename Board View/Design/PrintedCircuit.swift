@@ -3,8 +3,85 @@ import CoreGraphics
 import CoreText
 
 /// Local artwork in points. The silhouettes group related form factors.
-enum PrintedCircuit {
+struct PrintedCircuit {
+    let ctx: CGContext
+    let dark = 0x101316, chip = 0x272B2F, silver = 0xDFE2E4, gold = 0xE8B457
+
     static func draw(_ id: String, in ctx: CGContext, size: CGSize) {
+        let art = PrintedCircuit(ctx: ctx)
+        if !art.drawModule(id, in: size) { art.drawBoard(id, in: size) }
+    }
+
+    /// Center a drawing of the given size and scale it to fit.
+    func place(_ w: CGFloat, _ h: CGFloat, in size: CGSize) {
+        let scale = min(size.width / (w + 14), size.height / (h + 10))
+        ctx.translateBy(x: size.width / 2, y: size.height / 2)
+        ctx.scaleBy(x: scale, y: scale)
+        ctx.translateBy(x: -w / 2, y: -h / 2)
+    }
+
+    func color(_ v: Int) -> CGColor {
+        CGColor(red: CGFloat(v >> 16) / 255, green: CGFloat(v >> 8 & 255) / 255,
+                blue: CGFloat(v & 255) / 255, alpha: 1)
+    }
+
+    func rect(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat, _ shade: Int, _ radius: CGFloat = 1) {
+        ctx.setFillColor(color(shade))
+        let r = CGRect(x: x, y: y, width: width, height: height)
+        ctx.addPath(CGPath(roundedRect: r, cornerWidth: radius, cornerHeight: radius, transform: nil))
+        ctx.fillPath()
+    }
+
+    func dot(_ x: CGFloat, _ y: CGFloat, _ r: CGFloat, _ shade: Int) {
+        ctx.setFillColor(color(shade))
+        ctx.fillEllipse(in: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2))
+    }
+
+    func printName(_ name: String, _ x: CGFloat, _ y: CGFloat, _ size: CGFloat, _ ink: Int = 0xEDF5F8) {
+        ctx.saveGState()
+        ctx.translateBy(x: x, y: y)
+        ctx.scaleBy(x: 1, y: -1)
+        ctx.textMatrix = .identity
+        let font = CTFontCreateWithName("HelveticaNeue-Bold" as CFString, size, nil)
+        let attrs = [kCTFontAttributeName: font, kCTForegroundColorAttributeName: color(ink)] as CFDictionary
+        let line = CTLineCreateWithAttributedString(CFAttributedStringCreate(nil, name as CFString, attrs)!)
+        ctx.textPosition = .zero
+        CTLineDraw(line, ctx)
+        ctx.restoreGState()
+    }
+
+    func socket(_ x: CGFloat, _ y: CGFloat, _ wide: CGFloat, _ tall: CGFloat) {
+        rect(x, y + 2, wide, tall, dark, 2)
+        rect(x, y, wide, tall, 0xA7B1B8, 2)
+        rect(x + 1, y + 1, wide - 3, tall - 5, silver, 1.5)
+        rect(x + 2, y + 1, wide - 5, 2, 0xFFFFFF)
+        rect(x + wide * 0.4, y + 3, wide * 0.33, tall - 8, 0xC9CED3)
+    }
+
+    func header(_ x: CGFloat, _ y: CGFloat, _ count: Int, _ space: CGFloat = 8, holes: Bool = false) {
+        if !holes { rect(x - 4, y - 4, CGFloat(count) * space + 8 - space, 9, dark) }
+        for i in 0..<count {
+            let p = x + CGFloat(i) * space
+            if holes {
+                dot(p, y, space * 0.34, gold)
+                dot(p, y, space * 0.18, dark)
+            } else {
+                rect(p - 1.8, y - 2, 3.6, 4, 0x636970)
+                rect(p - 1.6, y - 1.5, 3.2, 3.2, 0x040505)
+            }
+        }
+    }
+
+    func ic(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat) {
+        for i in stride(from: x + 2, through: x + width - 2, by: 4) {
+            rect(i, y - 3, 2, height + 6, silver, 0)
+        }
+        rect(x, y - 1, width, height + 2, dark, 2)
+        rect(x + 1, y, width - 2, height - 1, chip, 2)
+        dot(x + 4, y + 4, 1.4, 0x565F62)
+    }
+
+    private func drawBoard(_ id: String, in size: CGSize) {
         let zero = id.hasPrefix("rpi-zero")
         let pi = id.hasPrefix("rpi-")
         let jetson = id.hasPrefix("jetson")
@@ -14,68 +91,10 @@ enum PrintedCircuit {
         let wireless = ["esp32", "esp8266", "wemos"].contains(id)
         let w: CGFloat = small ? 123 : (large ? 229 : 186)
         let h: CGFloat = narrow || zero ? 75 : (wireless || large || id == "hc-sr04" ? 110 : 130)
-        let scale = min(size.width / (w + 14), size.height / (h + 10))
         ctx.saveGState()
         defer { ctx.restoreGState() }
-        ctx.translateBy(x: size.width / 2, y: size.height / 2)
-        ctx.scaleBy(x: scale, y: scale)
-        ctx.translateBy(x: -w / 2, y: -h / 2)
+        place(w, h, in: size)
 
-        func color(_ v: Int) -> CGColor {
-            CGColor(red: CGFloat(v >> 16) / 255, green: CGFloat(v >> 8 & 255) / 255,
-                    blue: CGFloat(v & 255) / 255, alpha: 1)
-        }
-        func rect(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat, _ shade: Int, _ radius: CGFloat = 1) {
-            ctx.setFillColor(color(shade))
-            let r = CGRect(x: x, y: y, width: width, height: height)
-            ctx.addPath(CGPath(roundedRect: r, cornerWidth: radius, cornerHeight: radius, transform: nil))
-            ctx.fillPath()
-        }
-        func dot(_ x: CGFloat, _ y: CGFloat, _ r: CGFloat, _ shade: Int) {
-            ctx.setFillColor(color(shade))
-            ctx.fillEllipse(in: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2))
-        }
-        let dark = 0x101316, chip = 0x272B2F, silver = 0xDFE2E4, gold = 0xE8B457
-        func printName(_ name: String, _ x: CGFloat, _ y: CGFloat, _ size: CGFloat, _ ink: Int = 0xEDF5F8) {
-            ctx.saveGState()
-            ctx.translateBy(x: x, y: y)
-            ctx.scaleBy(x: 1, y: -1)
-            ctx.textMatrix = .identity
-            let font = CTFontCreateWithName("HelveticaNeue-Bold" as CFString, size, nil)
-            let attrs = [kCTFontAttributeName: font, kCTForegroundColorAttributeName: color(ink)] as CFDictionary
-            let line = CTLineCreateWithAttributedString(CFAttributedStringCreate(nil, name as CFString, attrs)!)
-            ctx.textPosition = .zero
-            CTLineDraw(line, ctx)
-            ctx.restoreGState()
-        }
-        func socket(_ x: CGFloat, _ y: CGFloat, _ wide: CGFloat, _ tall: CGFloat) {
-            rect(x, y + 2, wide, tall, dark, 2)
-            rect(x, y, wide, tall, 0xA7B1B8, 2)
-            rect(x + 1, y + 1, wide - 3, tall - 5, silver, 1.5)
-            rect(x + 2, y + 1, wide - 5, 2, 0xFFFFFF)
-            rect(x + wide * 0.4, y + 3, wide * 0.33, tall - 8, 0xC9CED3)
-        }
-        func header(_ x: CGFloat, _ y: CGFloat, _ count: Int, _ space: CGFloat = 8, holes: Bool = false) {
-            if !holes { rect(x - 4, y - 4, CGFloat(count) * space + 8 - space, 9, dark) }
-            for i in 0..<count {
-                let p = x + CGFloat(i) * space
-                if holes {
-                    dot(p, y, space * 0.34, gold)
-                    dot(p, y, space * 0.18, dark)
-                } else {
-                    rect(p - 1.8, y - 2, 3.6, 4, 0x636970)
-                    rect(p - 1.6, y - 1.5, 3.2, 3.2, 0x040505)
-                }
-            }
-        }
-        func ic(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat) {
-            for i in stride(from: x + 2, through: x + width - 2, by: 4) {
-                rect(i, y - 3, 2, height + 6, silver, 0)
-            }
-            rect(x, y - 1, width, height + 2, dark, 2)
-            rect(x + 1, y, width - 2, height - 1, chip, 2)
-            dot(x + 4, y + 4, 1.4, 0x565F62)
-        }
         var pcb = 0x057F91
         if large || narrow { pcb = 0x08639F }
         if small || id == "hc-sr04" { pcb = 0x174FAB }

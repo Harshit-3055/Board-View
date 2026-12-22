@@ -6,11 +6,7 @@
     "maker": "Arduino",
     "labels": [
       "Uno",
-      "UnoBlack",
-      "UnoGreen",
       "Arduino Uno",
-      "Arduino Uno Black",
-      "Arduino Uno Green",
       "Arduino Uno R3",
       "UNO R3"
     ],
@@ -58,8 +54,9 @@
     "related": [
       "dht11",
       "hc-sr04",
-      "mpu6050",
-      "ssd1306"
+      "servo",
+      "lcd",
+      "relay"
     ],
     "link": "https://docs.arduino.cc/hardware/uno-rev3/",
     "datasheet": "https://docs.arduino.cc/resources/datasheets/A000066-datasheet.pdf",
@@ -207,6 +204,9 @@
       "NANO V3",
       "Nano V3.0"
     ],
+    "badges": [
+      "NANO"
+    ],
     "overview": "A narrow, breadboard-friendly microcontroller board with two parallel pin rows. The classic Nano offers an AVR processor in a compact footprint.",
     "check": "Confirm that this is the classic Nano. Nano Every and Nano 33 boards use different microcontrollers.",
     "reference": "Classic Nano",
@@ -258,12 +258,6 @@
     "labels": [
       "Mega 2560",
       "Arduino Mega 2560",
-      "Mega 2560 Black",
-      "Arduino Mega 2560 Black",
-      "Mega 2560 Blue",
-      "Arduino Mega 2560 Blue",
-      "Mega 2560 Yellow",
-      "Arduino Mega 2560 Yellow",
       "Mega 2560 R3"
     ],
     "markings": [
@@ -271,6 +265,10 @@
       "Arduino Mega 2560",
       "MEGA 2560 R3",
       "Arduino Mega 2560 Rev3"
+    ],
+    "badges": [
+      "MEGA",
+      "2560"
     ],
     "overview": "A larger Arduino board with many digital pins, analog inputs and serial ports. It can read several sensors and update multiple displays at once.",
     "check": "Verify the 2560 marking. The Due has a similar shape but different electronics.",
@@ -334,7 +332,9 @@
       "ESP-12F",
       "ESP-12S",
       "ESP8266MOD",
-      "NodeMCU ESP8266"
+      "NodeMCU ESP8266",
+      "MODEL ESP8266",
+      "MODEL ESP8266MOD"
     ],
     "overview": "A Wi-Fi microcontroller used on compact modules and development boards such as NodeMCU. It works well for sending periodic measurements to a local network.",
     "check": "Check the module and board names. Header labels vary between NodeMCU, D1 mini and bare modules.",
@@ -368,7 +368,8 @@
     ],
     "related": [
       "bme280",
-      "ssd1306"
+      "ssd1306",
+      "relay"
     ],
     "link": "https://www.espressif.com/en/products/socs/esp8266",
     "datasheet": "https://www.espressif.com/sites/default/files/documentation/0a-esp8266ex_datasheet_en.pdf",
@@ -386,6 +387,9 @@
     "markings": [
       "Arduino Due",
       "Due R3"
+    ],
+    "badges": [
+      "DUE"
     ],
     "overview": "A 32-bit Arm board with two digital-to-analog converters and a large set of headers for signal and sound experiments.",
     "check": "Confirm the SAM3X8E chip and Due label before using its pinout.",
@@ -499,6 +503,9 @@
     "markings": [
       "Arduino Micro"
     ],
+    "badges": [
+      "MICRO"
+    ],
     "overview": "A small native-USB development board designed to span a breadboard. The processor can handle USB communication directly.",
     "check": "Check for the Micro name. A Pro Micro can have a different layout.",
     "reference": "Arduino Micro",
@@ -609,6 +616,9 @@
     "markings": [
       "Arduino Zero",
       "Zero Pro"
+    ],
+    "badges": [
+      "ZERO"
     ],
     "overview": "A 32-bit Arm development board with onboard debugging and a digital-to-analog output for learning embedded programming.",
     "check": "Identify the Zero marking and SAMD21 part before using this diagram.",
@@ -729,6 +739,9 @@
       "WEMOS D1 mini",
       "D1 mini"
     ],
+    "carries": [
+      "esp8266"
+    ],
     "overview": "A line of small Wi-Fi development boards with a system of stackable shields. The classic D1 mini is based on the ESP8266.",
     "check": "Read the WEMOS or LOLIN model and version. The D1 mini is one example of this family.",
     "reference": "D1 mini v4",
@@ -770,6 +783,90 @@
     ],
     "link": "https://www.wemos.cc/en/latest/d1/d1_mini.html",
     "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "esp32-cam",
+    "name": "ESP32-CAM",
+    "kind": "Microcontroller",
+    "maker": "AI-Thinker",
+    "labels": [
+      "ESP32 CAM"
+    ],
+    "markings": [
+      "ESP32-CAM",
+      "ESP32-CAM-MB"
+    ],
+    "carries": [
+      "esp32"
+    ],
+    "overview": "A small ESP32 board with a camera connector, a microSD slot and a bright flash LED. It has no USB port of its own.",
+    "check": "Look for ESP32-CAM on the board. You need a USB serial adapter or a programmer base to upload code.",
+    "reference": "AI-Thinker ESP32-CAM",
+    "specs": [
+      {
+        "name": "Processor",
+        "value": "ESP32"
+      },
+      {
+        "name": "Camera",
+        "value": "Usually OV2640"
+      },
+      {
+        "name": "Storage",
+        "value": "microSD slot"
+      },
+      {
+        "name": "Wi-Fi",
+        "value": "2.4 GHz"
+      }
+    ],
+    "interfaces": [
+      "Wi-Fi",
+      "Bluetooth",
+      "UART",
+      "SPI"
+    ],
+    "pins": [
+      {
+        "name": "5V",
+        "role": "Main power input"
+      },
+      {
+        "name": "3V3",
+        "role": "3.3 V supply"
+      },
+      {
+        "name": "GND",
+        "role": "Ground"
+      },
+      {
+        "name": "U0T, U0R",
+        "role": "Serial output and input for uploads"
+      },
+      {
+        "name": "IO0",
+        "role": "Connect to GND to upload code"
+      },
+      {
+        "name": "IO4",
+        "role": "Also drives the flash LED"
+      },
+      {
+        "name": "IO2, IO12 to IO15",
+        "role": "Shared with the microSD slot"
+      }
+    ],
+    "projects": [
+      "Stream video to a local web page.",
+      "Take a time-lapse of a plant."
+    ],
+    "related": [
+      "pir",
+      "esp32"
+    ],
+    "link": "https://docs.ai-thinker.com/en/esp32-cam",
+    "datasheet": "https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf",
     "pinout": null
   },
   {
@@ -838,7 +935,8 @@
     "labels": [
       "Raspberry Pi 3 B+",
       "Raspberry Pi 3 Model B+",
-      "RPi 3 B+"
+      "RPi 3 B+",
+      "Raspberry Pi 3 B Plus"
     ],
     "markings": [
       "Raspberry Pi 3 B+",
@@ -958,7 +1056,8 @@
     "labels": [
       "Raspberry Pi 3 A+",
       "Raspberry Pi 3 Model A+",
-      "RPi 3 A+"
+      "RPi 3 A+",
+      "Raspberry Pi 3 A Plus"
     ],
     "markings": [
       "Raspberry Pi 3 A+",
@@ -1075,7 +1174,8 @@
     "labels": [
       "Raspberry Pi 1 B+",
       "Raspberry Pi 1 Model B+",
-      "RPi 1 B+"
+      "RPi 1 B+",
+      "Raspberry Pi 1 B Plus"
     ],
     "markings": [
       "Raspberry Pi 1 B+",
@@ -1133,7 +1233,8 @@
     "labels": [
       "Raspberry Pi 1 A+",
       "Raspberry Pi 1 Model A+",
-      "RPi 1 A+"
+      "RPi 1 A+",
+      "Raspberry Pi 1 A Plus"
     ],
     "markings": [
       "Raspberry Pi 1 A+",
@@ -1505,6 +1606,1812 @@
     "pinout": null
   },
   {
+    "id": "dht11",
+    "name": "DHT temperature sensor",
+    "kind": "Sensor",
+    "maker": "Aosong",
+    "labels": [
+      "DHT Sensor",
+      "DHT11",
+      "DHT22"
+    ],
+    "markings": [
+      "DHT11",
+      "DHT11 Sensor",
+      "DHT22",
+      "AM2302"
+    ],
+    "overview": "A digital temperature and humidity sensor in a perforated case, sold bare or on a three-pin breakout.",
+    "check": "Read the case. The DHT11 is usually blue. The DHT22 is usually white, measures a wider range and is more accurate.",
+    "reference": "DHT11",
+    "specs": [
+      {
+        "name": "Temperature",
+        "value": "0 to 50 °C"
+      },
+      {
+        "name": "Humidity",
+        "value": "20–80% RH"
+      },
+      {
+        "name": "Sampling",
+        "value": "Up to 1 Hz"
+      }
+    ],
+    "interfaces": [
+      "Single data line"
+    ],
+    "pins": [
+      {
+        "name": "VCC",
+        "role": "Power, 3.3 to 5 V"
+      },
+      {
+        "name": "DATA",
+        "role": "Digital reading, needs a pull-up resistor"
+      },
+      {
+        "name": "GND",
+        "role": "Ground"
+      }
+    ],
+    "projects": [
+      "Log the temperature of a study area.",
+      "Make a humidity display."
+    ],
+    "related": [
+      "arduino-uno",
+      "arduino-nano"
+    ],
+    "link": "https://learn.adafruit.com/dht/overview",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "bme280",
+    "name": "BME280",
+    "kind": "Sensor",
+    "maker": "Bosch Sensortec",
+    "labels": [],
+    "markings": [
+      "BME280",
+      "BME280 Sensor"
+    ],
+    "overview": "A small digital sensor that measures temperature, humidity and barometric pressure. It is commonly used in weather stations.",
+    "check": "Check the part number. A BMP280 looks similar and lacks a humidity channel.",
+    "reference": "BME280",
+    "specs": [
+      {
+        "name": "Pressure",
+        "value": "300–1100 hPa"
+      },
+      {
+        "name": "Humidity",
+        "value": "0–100% RH"
+      },
+      {
+        "name": "Temperature",
+        "value": "−40 to 85 °C"
+      }
+    ],
+    "interfaces": [
+      "I²C",
+      "SPI"
+    ],
+    "pins": [
+      {
+        "name": "VIN",
+        "role": "Power, check the module's voltage"
+      },
+      {
+        "name": "GND",
+        "role": "Ground"
+      },
+      {
+        "name": "SCL",
+        "role": "I²C clock or SPI clock"
+      },
+      {
+        "name": "SDA",
+        "role": "I²C data or SPI input"
+      }
+    ],
+    "projects": [
+      "Graph changes in air pressure.",
+      "Compare humidity near different plants."
+    ],
+    "related": [
+      "esp32",
+      "rpi-4-b"
+    ],
+    "link": "https://www.bosch-sensortec.com/products/environmental-sensors/humidity-sensors-bme280/",
+    "datasheet": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf",
+    "pinout": null
+  },
+  {
+    "id": "hc-sr04",
+    "name": "Ultrasonic distance sensor",
+    "kind": "Sensor",
+    "maker": "Various",
+    "labels": [
+      "Ultrasonic Sensor",
+      "HC-SR04"
+    ],
+    "markings": [
+      "HC-SR04",
+      "HCSR04+"
+    ],
+    "overview": "A pair of ultrasonic transducers estimates distance from the travel time of a sound pulse.",
+    "check": "Check the exact module version and match logic levels to the controller.",
+    "reference": "HC-SR04",
+    "specs": [
+      {
+        "name": "Typical range",
+        "value": "2–400 cm"
+      },
+      {
+        "name": "Frequency",
+        "value": "40 kHz"
+      },
+      {
+        "name": "Signals",
+        "value": "Trigger and echo"
+      }
+    ],
+    "interfaces": [
+      "Pulse timing"
+    ],
+    "pins": [
+      {
+        "name": "VCC",
+        "role": "Power, 5 V"
+      },
+      {
+        "name": "Trig",
+        "role": "Input. A 10 µs pulse starts a reading"
+      },
+      {
+        "name": "Echo",
+        "role": "Output. Pulse length gives the distance"
+      },
+      {
+        "name": "GND",
+        "role": "Ground"
+      }
+    ],
+    "projects": [
+      "Display the distance to a tabletop object.",
+      "Build a touch-free animation controller."
+    ],
+    "related": [
+      "arduino-uno",
+      "arduino-mega-2560"
+    ],
+    "link": "https://www.sparkfun.com/ultrasonic-distance-sensor-hc-sr04.html",
+    "datasheet": "https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf",
+    "pinout": null
+  },
+  {
+    "id": "mpu6050",
+    "name": "MPU-6050",
+    "kind": "Sensor",
+    "maker": "InvenSense",
+    "labels": [],
+    "markings": [
+      "MPU6050",
+      "GY-521"
+    ],
+    "overview": "A six-axis inertial sensor combining a three-axis accelerometer and a three-axis gyroscope.",
+    "check": "Confirm the chip identity. GY-521 is a common carrier and its components may vary.",
+    "reference": "MPU-6050",
+    "specs": [
+      {
+        "name": "Accelerometer",
+        "value": "±2 to ±16 g"
+      },
+      {
+        "name": "Gyroscope",
+        "value": "±250 to ±2000 °/s"
+      },
+      {
+        "name": "Resolution",
+        "value": "16 bit"
+      }
+    ],
+    "interfaces": [
+      "I²C"
+    ],
+    "pins": [
+      {
+        "name": "VCC",
+        "role": "Power, 5 V on the GY-521"
+      },
+      {
+        "name": "GND",
+        "role": "Ground"
+      },
+      {
+        "name": "SCL",
+        "role": "I²C clock"
+      },
+      {
+        "name": "SDA",
+        "role": "I²C data"
+      },
+      {
+        "name": "XDA, XCL",
+        "role": "I²C bus for an extra sensor"
+      },
+      {
+        "name": "AD0",
+        "role": "Selects address 0x68 or 0x69"
+      },
+      {
+        "name": "INT",
+        "role": "Interrupt output"
+      }
+    ],
+    "projects": [
+      "Create a digital spirit level.",
+      "Visualize the movement of a handheld controller."
+    ],
+    "related": [
+      "esp32",
+      "arduino-nano"
+    ],
+    "link": "https://learn.adafruit.com/mpu6050-6-dof-accelerometer-and-gyro/overview",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "pir",
+    "name": "PIR motion sensor",
+    "kind": "Sensor",
+    "maker": "Various",
+    "labels": [
+      "PIR Sensor",
+      "HC-SR501"
+    ],
+    "markings": [
+      "HC-SR501"
+    ],
+    "overview": "A passive infrared sensor that responds to changes in infrared energy across its field of view.",
+    "check": "Identify the controller and output pin labels. Adjustment controls vary between modules.",
+    "reference": "PIR motion sensor",
+    "specs": [
+      {
+        "name": "Example module",
+        "value": "HC-SR501"
+      },
+      {
+        "name": "Output",
+        "value": "Digital"
+      },
+      {
+        "name": "Optics",
+        "value": "Fresnel lens"
+      }
+    ],
+    "interfaces": [
+      "Digital output"
+    ],
+    "pins": [
+      {
+        "name": "VCC",
+        "role": "Power, 5 to 12 V on most modules"
+      },
+      {
+        "name": "OUT",
+        "role": "Goes high, about 3 V, on motion"
+      },
+      {
+        "name": "GND",
+        "role": "Ground"
+      }
+    ],
+    "projects": [
+      "Trigger a welcome animation.",
+      "Light a model room when someone walks past."
+    ],
+    "related": [
+      "arduino-uno",
+      "esp32"
+    ],
+    "link": "https://learn.adafruit.com/pir-passive-infrared-proximity-motion-sensor/overview",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "accelerometer",
+    "name": "Accelerometer",
+    "kind": "Sensor",
+    "maker": "Various",
+    "labels": [
+      "Accelerometer",
+      "ADXL345"
+    ],
+    "markings": [
+      "ADXL345",
+      "ADXL335",
+      "GY-291"
+    ],
+    "overview": "Measures acceleration along three axes. It can sense tilt, taps, vibration and free fall.",
+    "check": "Read the chip or board code. The ADXL345 is digital, while the similar ADXL335 has three analog outputs.",
+    "reference": "ADXL345",
+    "specs": [
+      {
+        "name": "Example chip",
+        "value": "ADXL345"
+      },
+      {
+        "name": "Axes",
+        "value": "3"
+      },
+      {
+        "name": "Range",
+        "value": "±2 to ±16 g"
+      }
+    ],
+    "interfaces": [
+      "I²C",
+      "SPI"
+    ],
+    "pins": [
+      {
+        "name": "VCC",
+        "role": "Power, check the module's voltage"
+      },
+      {
+        "name": "GND",
+        "role": "Ground"
+      },
+      {
+        "name": "SDA",
+        "role": "I²C data"
+      },
+      {
+        "name": "SCL",
+        "role": "I²C clock"
+      },
+      {
+        "name": "CS",
+        "role": "Selects I²C or SPI"
+      },
+      {
+        "name": "INT1, INT2",
+        "role": "Interrupt outputs"
+      },
+      {
+        "name": "SDO",
+        "role": "I²C address or SPI output"
+      }
+    ],
+    "projects": [
+      "Make a tilt-controlled game.",
+      "Record vibration from a washing machine."
+    ],
+    "related": [
+      "mpu6050",
+      "arduino-nano"
+    ],
+    "link": "https://learn.adafruit.com/adxl345-digital-accelerometer/overview",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "gas-sensor",
+    "name": "Gas sensor",
+    "kind": "Sensor",
+    "maker": "Various",
+    "labels": [
+      "Gas Sensor",
+      "MQ-2"
+    ],
+    "markings": [
+      "MQ-2",
+      "MQ-3",
+      "MQ-4",
+      "MQ-5",
+      "MQ-6",
+      "MQ-7",
+      "MQ-8",
+      "MQ-9",
+      "MQ-135"
+    ],
+    "overview": "A heated sensor whose resistance changes with certain gases or smoke. Each MQ number responds to a different mix.",
+    "check": "Read the MQ number on the metal cap or board. The cap gets hot. Don't rely on a hobby module as a safety alarm.",
+    "reference": "MQ-2",
+    "specs": [
+      {
+        "name": "Example sensor",
+        "value": "MQ-2"
+      },
+      {
+        "name": "Detects",
+        "value": "LPG, propane, hydrogen, smoke"
+      },
+      {
+        "name": "Supply",
+        "value": "5 V"
+      },
+      {
+        "name": "Heater power",
+        "value": "Up to 900 mW"
+      }
+    ],
+    "interfaces": [
+      "Analog output",
+      "Digital output"
+    ],
+    "pins": [
+      {
+        "name": "VCC",
+        "role": "Power, 5 V"
+      },
+      {
+        "name": "GND",
+        "role": "Ground"
+      },
+      {
+        "name": "AO",
+        "role": "Analog reading, rises with gas level"
+      },
+      {
+        "name": "DO",
+        "role": "Digital output, set by the trimmer"
+      }
+    ],
+    "projects": [
+      "Compare air near a stove and a window.",
+      "Plot how a sensor warms up."
+    ],
+    "related": [
+      "piezo-buzzer",
+      "arduino-uno"
+    ],
+    "link": "https://lastminuteengineers.com/mq2-gas-senser-arduino-tutorial/",
+    "datasheet": "https://www.pololu.com/file/0J309/MQ2.pdf",
+    "pinout": null
+  },
+  {
+    "id": "hall-sensor",
+    "name": "Hall effect sensor",
+    "kind": "Sensor",
+    "maker": "Various",
+    "labels": [
+      "Hall Sensor"
+    ],
+    "markings": [
+      "A3144",
+      "KY-003",
+      "KY-024",
+      "KY-035",
+      "49E"
+    ],
+    "overview": "Detects a nearby magnet. Digital versions switch on and off, while analog versions measure field strength.",
+    "check": "Find the part number on the small black sensor. The A3144 is digital and the 49E is analog.",
+    "reference": "A3144",
+    "specs": [
+      {
+        "name": "Example sensor",
+        "value": "A3144"
+      },
+      {
+        "name": "Supply",
+        "value": "4.5 to 28 V"
+      },
+      {
+        "name": "Output",
+        "value": "Digital, open collector"
+      }
+    ],
+    "interfaces": [
+      "Digital or analog output"
+    ],
+    "pins": [
+      {
+        "name": "VCC or +",
+        "role": "Power, often 5 V"
+      },
+      {
+        "name": "GND or −",
+        "role": "Ground"
+      },
+      {
+        "name": "S or DO",
+        "role": "Digital output"
+      },
+      {
+        "name": "AO",
+        "role": "Analog output, on some modules"
+      }
+    ],
+    "projects": [
+      "Count wheel turns with a magnet.",
+      "Detect when a door closes."
+    ],
+    "related": [
+      "reed-switch",
+      "arduino-nano"
+    ],
+    "link": "https://components101.com/sensors/a3144-hall-effect-sensor",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "ir-sensor",
+    "name": "IR obstacle sensor",
+    "kind": "Sensor",
+    "maker": "Various",
+    "labels": [
+      "IR Sensor"
+    ],
+    "markings": [
+      "FC-51",
+      "KY-032"
+    ],
+    "overview": "Shines infrared light and looks for the reflection. It switches its output when an object is close.",
+    "check": "It has a clear LED and a dark one side by side. Dark surfaces and sunlight shorten the range. The active output level varies by module.",
+    "reference": "IR obstacle module",
+    "specs": [
+      {
+        "name": "Supply",
+        "value": "3.3 to 5 V on most modules"
+      },
+      {
+        "name": "Range",
+        "value": "Up to about 20 cm"
+      },
+      {
+        "name": "Output",
+        "value": "Digital"
+      }
+    ],
+    "interfaces": [
+      "Digital output"
+    ],
+    "pins": [
+      {
+        "name": "VCC",
+        "role": "Power, check the module's voltage"
+      },
+      {
+        "name": "GND",
+        "role": "Ground"
+      },
+      {
+        "name": "OUT",
+        "role": "Changes when an object is close"
+      }
+    ],
+    "projects": [
+      "Stop a robot before it hits a wall.",
+      "Count objects on a small conveyor."
+    ],
+    "related": [
+      "tcrt5000",
+      "arduino-uno"
+    ],
+    "link": "https://components101.com/sensors/ir-sensor-module",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "ldr",
+    "name": "Light sensor (LDR)",
+    "kind": "Sensor",
+    "maker": "Various",
+    "labels": [
+      "LDR Light Sensor",
+      "Light Sensor",
+      "LDR Sensor"
+    ],
+    "markings": [
+      "KY-018",
+      "GL5528"
+    ],
+    "overview": "A light-dependent resistor. Its resistance falls as light gets brighter.",
+    "check": "Look for a small disc with a wavy line. It suits rough comparisons, not exact light measurements.",
+    "reference": "Photoresistor module",
+    "specs": [
+      {
+        "name": "Type",
+        "value": "Photoresistor"
+      },
+      {
+        "name": "Output",
+        "value": "Analog, digital or both"
+      },
+      {
+        "name": "Response",
+        "value": "Slow, tens of milliseconds"
+      }
+    ],
+    "interfaces": [
+      "Analog output"
+    ],
+    "pins": [
+      {
+        "name": "VCC",
+        "role": "Power, 3.3 to 5 V"
+      },
+      {
+        "name": "GND",
+        "role": "Ground"
+      },
+      {
+        "name": "AO",
+        "role": "Analog reading"
+      },
+      {
+        "name": "DO",
+        "role": "Digital output, set by the trimmer, on some modules"
+      }
+    ],
+    "projects": [
+      "Turn on a lamp at dusk.",
+      "Track daylight through a window."
+    ],
+    "related": [
+      "relay",
+      "arduino-nano"
+    ],
+    "link": "https://learn.adafruit.com/photocells",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "rain-sensor",
+    "name": "Rain sensor",
+    "kind": "Sensor",
+    "maker": "Various",
+    "labels": [
+      "Rain Sensor",
+      "Raindrops Module"
+    ],
+    "markings": [
+      "FC-37",
+      "YL-83",
+      "MH-RD"
+    ],
+    "overview": "A pad of exposed tracks that conducts when wet, with a small board that turns this into a signal.",
+    "check": "The pad and the signal board are separate parts. Power it only while reading, because constant power corrodes the tracks.",
+    "reference": "FC-37",
+    "specs": [
+      {
+        "name": "Supply",
+        "value": "3.3 to 5 V"
+      },
+      {
+        "name": "Current",
+        "value": "About 8 mA"
+      },
+      {
+        "name": "Outputs",
+        "value": "Analog and digital"
+      }
+    ],
+    "interfaces": [
+      "Analog output",
+      "Digital output"
+    ],
+    "pins": [
+      {
+        "name": "VCC",
+        "role": "Power, 3.3 to 5 V"
+      },
+      {
+        "name": "GND",
+        "role": "Ground"
+      },
+      {
+        "name": "AO",
+        "role": "Analog reading, falls as it gets wetter"
+      },
+      {
+        "name": "DO",
+        "role": "Digital output, set by the trimmer"
+      }
+    ],
+    "projects": [
+      "Get an alert when it starts to rain.",
+      "Close a model skylight automatically."
+    ],
+    "related": [
+      "servo",
+      "arduino-uno"
+    ],
+    "link": "https://lastminuteengineers.com/rain-sensor-arduino-tutorial/",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "reed-switch",
+    "name": "Reed switch",
+    "kind": "Sensor",
+    "maker": "Various",
+    "labels": [
+      "Reed Switch"
+    ],
+    "markings": [
+      "KY-021",
+      "KY-025"
+    ],
+    "overview": "A glass tube with two metal contacts that close near a magnet. It needs no power to switch.",
+    "check": "Handle the glass gently. A Hall sensor does a similar job but has no glass tube.",
+    "reference": "Reed switch",
+    "specs": [
+      {
+        "name": "Type",
+        "value": "Magnetic switch"
+      },
+      {
+        "name": "State",
+        "value": "Usually open until a magnet is near"
+      },
+      {
+        "name": "Output",
+        "value": "Digital"
+      }
+    ],
+    "interfaces": [
+      "Digital output"
+    ],
+    "pins": [
+      {
+        "name": "VCC or +",
+        "role": "Power, on modules only"
+      },
+      {
+        "name": "GND or −",
+        "role": "Ground"
+      },
+      {
+        "name": "DO or S",
+        "role": "Digital output"
+      },
+      {
+        "name": "Bare switch",
+        "role": "Two leads, either way round"
+      }
+    ],
+    "projects": [
+      "Make a door or window alarm.",
+      "Measure bicycle speed with a wheel magnet."
+    ],
+    "related": [
+      "hall-sensor",
+      "piezo-buzzer"
+    ],
+    "link": "https://learn.sparkfun.com/tutorials/reed-switch-hookup-guide/all",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "soil-moisture",
+    "name": "Soil moisture sensor",
+    "kind": "Sensor",
+    "maker": "Various",
+    "labels": [
+      "Soil Moisture Sensor"
+    ],
+    "markings": [
+      "FC-28",
+      "YL-69",
+      "HD-38"
+    ],
+    "overview": "Estimates how wet soil is from the resistance between two prongs.",
+    "check": "Bare metal prongs corrode if powered all the time. A capacitive sensor has one flat, coated blade and works differently.",
+    "reference": "FC-28 with LM393 board",
+    "specs": [
+      {
+        "name": "Type",
+        "value": "Resistive"
+      },
+      {
+        "name": "Supply",
+        "value": "3.3 to 5 V"
+      },
+      {
+        "name": "Outputs",
+        "value": "Analog and digital"
+      }
+    ],
+    "interfaces": [
+      "Analog output",
+      "Digital output"
+    ],
+    "pins": [
+      {
+        "name": "VCC",
+        "role": "Power, 3.3 to 5 V"
+      },
+      {
+        "name": "GND",
+        "role": "Ground"
+      },
+      {
+        "name": "AO",
+        "role": "Analog reading, falls as soil gets wetter"
+      },
+      {
+        "name": "DO",
+        "role": "Digital output, set by the trimmer"
+      }
+    ],
+    "projects": [
+      "Show when a plant needs water.",
+      "Compare how fast two pots dry out."
+    ],
+    "related": [
+      "relay",
+      "esp8266"
+    ],
+    "link": "https://lastminuteengineers.com/soil-moisture-sensor-arduino-tutorial/",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "sound-sensor",
+    "name": "Sound sensor",
+    "kind": "Sensor",
+    "maker": "Various",
+    "labels": [
+      "Sound Sensor"
+    ],
+    "markings": [
+      "KY-037",
+      "KY-038"
+    ],
+    "overview": "A microphone with a trigger level. It tells you that a sound was loud, not what was said.",
+    "check": "It isn't suitable for recording audio. Turn the trimmer slowly to set the level that triggers it.",
+    "reference": "LM393 microphone module",
+    "specs": [
+      {
+        "name": "Supply",
+        "value": "3.3 to 5 V"
+      },
+      {
+        "name": "Frequency range",
+        "value": "About 50 Hz to 10 kHz"
+      },
+      {
+        "name": "Output",
+        "value": "Digital, some also analog"
+      }
+    ],
+    "interfaces": [
+      "Digital output"
+    ],
+    "pins": [
+      {
+        "name": "VCC",
+        "role": "Power, 3.3 to 5 V"
+      },
+      {
+        "name": "GND",
+        "role": "Ground"
+      },
+      {
+        "name": "OUT or DO",
+        "role": "Digital output, set by the trimmer"
+      },
+      {
+        "name": "AO",
+        "role": "Microphone signal, on some modules"
+      }
+    ],
+    "projects": [
+      "Switch a lamp on with a clap.",
+      "Show how noisy a room gets."
+    ],
+    "related": [
+      "relay",
+      "arduino-nano"
+    ],
+    "link": "https://lastminuteengineers.com/sound-sensor-arduino-tutorial/",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "tcrt5000",
+    "name": "TCRT5000 line sensor",
+    "kind": "Sensor",
+    "maker": "Vishay",
+    "labels": [
+      "TCRT5000 Sensor",
+      "TCRT5000"
+    ],
+    "markings": [
+      "TCRT5000",
+      "TCRT5000L"
+    ],
+    "overview": "A short-range infrared sensor that tells light surfaces from dark ones. Line-following robots often use several.",
+    "check": "The blue and black domes share one small black housing. Mount it a few millimeters above the surface.",
+    "reference": "TCRT5000",
+    "specs": [
+      {
+        "name": "Best distance",
+        "value": "2.5 mm"
+      },
+      {
+        "name": "Working range",
+        "value": "0.2 to 15 mm"
+      },
+      {
+        "name": "Wavelength",
+        "value": "950 nm"
+      }
+    ],
+    "interfaces": [
+      "Analog output",
+      "Digital output"
+    ],
+    "pins": [
+      {
+        "name": "VCC",
+        "role": "Power, 3.3 to 5 V"
+      },
+      {
+        "name": "GND",
+        "role": "Ground"
+      },
+      {
+        "name": "AO",
+        "role": "Analog reading, on some modules"
+      },
+      {
+        "name": "DO",
+        "role": "Digital output, set by the trimmer"
+      }
+    ],
+    "projects": [
+      "Build a line-following robot.",
+      "Count turns of a striped wheel."
+    ],
+    "related": [
+      "ir-sensor",
+      "motor-driver"
+    ],
+    "link": "https://www.vishay.com/en/product/83760/",
+    "datasheet": "https://www.vishay.com/docs/83760/tcrt5000.pdf",
+    "pinout": null
+  },
+  {
+    "id": "touch-sensor",
+    "name": "Touch sensor",
+    "kind": "Sensor",
+    "maker": "Various",
+    "labels": [
+      "Touch Sensor"
+    ],
+    "markings": [
+      "TTP223",
+      "TTP223B",
+      "KY-036"
+    ],
+    "overview": "Senses a finger without a moving button. It can work through thin plastic or paper.",
+    "check": "Most small modules use the TTP223 chip. The KY-036 needs direct contact with its metal lead.",
+    "reference": "TTP223",
+    "specs": [
+      {
+        "name": "Example chip",
+        "value": "TTP223"
+      },
+      {
+        "name": "Supply",
+        "value": "2 to 5.5 V"
+      },
+      {
+        "name": "Output",
+        "value": "Digital"
+      }
+    ],
+    "interfaces": [
+      "Digital output"
+    ],
+    "pins": [
+      {
+        "name": "VCC",
+        "role": "Power, 2 to 5.5 V"
+      },
+      {
+        "name": "GND",
+        "role": "Ground"
+      },
+      {
+        "name": "SIG or I/O",
+        "role": "Goes high when touched by default"
+      }
+    ],
+    "projects": [
+      "Make a touch lamp.",
+      "Hide a button behind a poster."
+    ],
+    "related": [
+      "relay",
+      "arduino-nano"
+    ],
+    "link": "https://wiki.seeedstudio.com/Grove-Touch_Sensor/",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "water-sensor",
+    "name": "Water level sensor",
+    "kind": "Sensor",
+    "maker": "Various",
+    "labels": [
+      "Water Sensor",
+      "Water Level Sensor"
+    ],
+    "markings": [
+      "Water Sensor",
+      "HW-038"
+    ],
+    "overview": "A board of parallel copper tracks. The signal rises as more of the board is under water.",
+    "check": "Keep the parts at the top of the board dry. Power it only while reading to slow corrosion.",
+    "reference": "Water level sensor",
+    "specs": [
+      {
+        "name": "Supply",
+        "value": "3.3 to 5 V"
+      },
+      {
+        "name": "Output",
+        "value": "Analog"
+      }
+    ],
+    "interfaces": [
+      "Analog output"
+    ],
+    "pins": [
+      {
+        "name": "+",
+        "role": "Power, 3.3 to 5 V"
+      },
+      {
+        "name": "−",
+        "role": "Ground"
+      },
+      {
+        "name": "S",
+        "role": "Analog reading, rises with the water level"
+      }
+    ],
+    "projects": [
+      "Get a leak warning under a sink.",
+      "Show the level in a small tank."
+    ],
+    "related": [
+      "piezo-buzzer",
+      "arduino-uno"
+    ],
+    "link": "https://lastminuteengineers.com/water-level-sensor-arduino-tutorial/",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "ssd1306",
+    "name": "OLED display",
+    "kind": "Display",
+    "maker": "Solomon Systech",
+    "labels": [
+      "OLED Display",
+      "SSD1306"
+    ],
+    "markings": [
+      "SSD1306",
+      "OLED SSD1306"
+    ],
+    "overview": "A small monochrome display driven by the SSD1306 controller, often used for local measurements and status screens.",
+    "check": "Confirm the controller, display size and interface. An SH1106 display can look almost identical.",
+    "reference": "SSD1306 OLED",
+    "specs": [
+      {
+        "name": "Example panel",
+        "value": "128 × 64 pixels"
+      },
+      {
+        "name": "Color",
+        "value": "Monochrome"
+      },
+      {
+        "name": "Technology",
+        "value": "OLED"
+      }
+    ],
+    "interfaces": [
+      "I²C or SPI"
+    ],
+    "pins": [
+      {
+        "name": "GND",
+        "role": "Ground"
+      },
+      {
+        "name": "VCC",
+        "role": "Power, 3.3 or 5 V by module"
+      },
+      {
+        "name": "SCL",
+        "role": "I²C clock"
+      },
+      {
+        "name": "SDA",
+        "role": "I²C data"
+      }
+    ],
+    "projects": [
+      "Display a scrolling temperature plot.",
+      "Make a miniature desktop clock."
+    ],
+    "related": [
+      "esp32",
+      "arduino-uno"
+    ],
+    "link": "https://learn.adafruit.com/monochrome-oled-breakouts/overview",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "lcd",
+    "name": "Character LCD",
+    "kind": "Display",
+    "maker": "Various",
+    "labels": [
+      "LCD Display",
+      "LCD 1602"
+    ],
+    "markings": [
+      "1602A",
+      "LCD1602",
+      "2004A",
+      "HD44780"
+    ],
+    "overview": "Shows rows of letters and numbers. The common 1602 size fits 16 characters on each of two lines.",
+    "check": "Look at the back. A small extra board means it uses I²C and only four wires. Without it, you wire up to 16 pins.",
+    "reference": "1602 with HD44780 controller",
+    "specs": [
+      {
+        "name": "Example size",
+        "value": "16 × 2 characters"
+      },
+      {
+        "name": "Supply",
+        "value": "5 V on most modules"
+      },
+      {
+        "name": "Controller",
+        "value": "HD44780 compatible"
+      }
+    ],
+    "interfaces": [
+      "Parallel",
+      "I²C with adapter"
+    ],
+    "pins": [
+      {
+        "name": "VSS, VDD",
+        "role": "Ground and 5 V power"
+      },
+      {
+        "name": "V0",
+        "role": "Contrast"
+      },
+      {
+        "name": "RS, RW, E",
+        "role": "Control lines"
+      },
+      {
+        "name": "D0 to D7",
+        "role": "Data. D4 to D7 are enough"
+      },
+      {
+        "name": "A, K",
+        "role": "Backlight + and −"
+      },
+      {
+        "name": "SDA, SCL",
+        "role": "I²C, with the adapter board"
+      }
+    ],
+    "projects": [
+      "Show the room temperature.",
+      "Make a countdown timer."
+    ],
+    "related": [
+      "dht11",
+      "arduino-uno"
+    ],
+    "link": "https://docs.arduino.cc/learn/electronics/lcd-displays/",
+    "datasheet": "https://www.sparkfun.com/datasheets/LCD/HD44780.pdf",
+    "pinout": null
+  },
+  {
+    "id": "joystick",
+    "name": "Joystick module",
+    "kind": "Input module",
+    "maker": "Various",
+    "labels": [
+      "Joystick Module",
+      "XY Joystick"
+    ],
+    "markings": [
+      "KY-023"
+    ],
+    "overview": "A thumbstick like the one on a game controller. It reports two directions and a press.",
+    "check": "The stick rests near the middle of the analog range, not at zero. Read the center position when your program starts.",
+    "reference": "KY-023",
+    "specs": [
+      {
+        "name": "Axes",
+        "value": "2, analog"
+      },
+      {
+        "name": "Potentiometers",
+        "value": "10 kΩ each"
+      },
+      {
+        "name": "Button",
+        "value": "Press the stick down"
+      }
+    ],
+    "interfaces": [
+      "Analog output",
+      "Digital output"
+    ],
+    "pins": [
+      {
+        "name": "+5V",
+        "role": "Power, match your board's analog range"
+      },
+      {
+        "name": "GND",
+        "role": "Ground"
+      },
+      {
+        "name": "VRx",
+        "role": "Left and right position"
+      },
+      {
+        "name": "VRy",
+        "role": "Up and down position"
+      },
+      {
+        "name": "SW",
+        "role": "Button. Low when pressed"
+      }
+    ],
+    "projects": [
+      "Steer a small robot.",
+      "Move a dot around an OLED display."
+    ],
+    "related": [
+      "servo",
+      "arduino-uno"
+    ],
+    "link": "https://components101.com/modules/joystick-module",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "keypad",
+    "name": "Matrix keypad",
+    "kind": "Input module",
+    "maker": "Various",
+    "labels": [
+      "Keypad"
+    ],
+    "markings": [],
+    "overview": "A grid of buttons that shares wires between rows and columns, so 16 keys need only eight pins.",
+    "check": "Count the keys. A 4 × 4 keypad has eight wires and a 4 × 3 keypad has seven. Test the order if yours has no labels.",
+    "reference": "4 × 4 membrane keypad",
+    "specs": [
+      {
+        "name": "Keys",
+        "value": "16"
+      },
+      {
+        "name": "Wires",
+        "value": "8"
+      },
+      {
+        "name": "Limit per key",
+        "value": "24 V, 30 mA"
+      }
+    ],
+    "interfaces": [
+      "Digital matrix"
+    ],
+    "pins": [
+      {
+        "name": "1 to 4",
+        "role": "Rows, on most 4 × 4 keypads"
+      },
+      {
+        "name": "5 to 8",
+        "role": "Columns, on most 4 × 4 keypads"
+      }
+    ],
+    "projects": [
+      "Build a code lock.",
+      "Make a simple calculator."
+    ],
+    "related": [
+      "lcd",
+      "arduino-uno"
+    ],
+    "link": "https://learn.adafruit.com/matrix-keypad",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "rotary-encoder",
+    "name": "Rotary encoder",
+    "kind": "Input module",
+    "maker": "Various",
+    "labels": [
+      "Rotary Encoder"
+    ],
+    "markings": [
+      "KY-040"
+    ],
+    "overview": "A knob that turns without a stop and reports each click and its direction. Most can also be pressed.",
+    "check": "It looks like a potentiometer, which stops at each end. An encoder reports movement, not an absolute position.",
+    "reference": "KY-040",
+    "specs": [
+      {
+        "name": "Rotation",
+        "value": "Endless"
+      },
+      {
+        "name": "Supply",
+        "value": "3.3 to 5 V"
+      },
+      {
+        "name": "Signals",
+        "value": "Two outputs, 90° apart"
+      }
+    ],
+    "interfaces": [
+      "Digital output"
+    ],
+    "pins": [
+      {
+        "name": "CLK",
+        "role": "First rotation signal"
+      },
+      {
+        "name": "DT",
+        "role": "Second signal, gives direction"
+      },
+      {
+        "name": "SW",
+        "role": "Button. Low when pressed"
+      },
+      {
+        "name": "+",
+        "role": "Power, 3.3 to 5 V"
+      },
+      {
+        "name": "GND",
+        "role": "Ground"
+      }
+    ],
+    "projects": [
+      "Scroll through a menu.",
+      "Set a timer by turning a knob."
+    ],
+    "related": [
+      "ssd1306",
+      "arduino-nano"
+    ],
+    "link": "https://lastminuteengineers.com/rotary-encoder-arduino-tutorial/",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "motor-driver",
+    "name": "Motor driver",
+    "kind": "Output module",
+    "maker": "STMicroelectronics chip",
+    "labels": [
+      "Motor Driver",
+      "L298N"
+    ],
+    "markings": [
+      "L298N",
+      "L298",
+      "L293D",
+      "TB6612FNG",
+      "DRV8833"
+    ],
+    "overview": "Lets a small board control the speed and direction of motors that need more current than its pins can supply.",
+    "check": "Read the main chip. Limits differ between models. An L298N loses about 2 V, so motors get less than the supply voltage.",
+    "reference": "L298N module",
+    "specs": [
+      {
+        "name": "Example chip",
+        "value": "L298N"
+      },
+      {
+        "name": "Motor supply",
+        "value": "Up to 46 V for the chip"
+      },
+      {
+        "name": "Current",
+        "value": "2 A per channel at most"
+      },
+      {
+        "name": "Motors",
+        "value": "2 DC or 1 stepper"
+      }
+    ],
+    "interfaces": [
+      "Digital input",
+      "PWM"
+    ],
+    "pins": [
+      {
+        "name": "12V or VS",
+        "role": "Motor power input"
+      },
+      {
+        "name": "GND",
+        "role": "Connect to your board's ground too"
+      },
+      {
+        "name": "5V",
+        "role": "Logic supply, input or output by jumper"
+      },
+      {
+        "name": "IN1 to IN4",
+        "role": "Motor direction"
+      },
+      {
+        "name": "ENA, ENB",
+        "role": "Speed, using PWM"
+      },
+      {
+        "name": "OUT1 to OUT4",
+        "role": "Motor connections"
+      }
+    ],
+    "projects": [
+      "Drive a two-wheeled robot.",
+      "Control a fan's speed."
+    ],
+    "related": [
+      "arduino-uno",
+      "tcrt5000"
+    ],
+    "link": "https://lastminuteengineers.com/l298n-dc-stepper-driver-arduino-tutorial/",
+    "datasheet": "https://www.st.com/resource/en/datasheet/l298.pdf",
+    "pinout": null
+  },
+  {
+    "id": "stepper-driver",
+    "name": "Stepper driver board",
+    "kind": "Output module",
+    "maker": "Various",
+    "labels": [
+      "Stepper Driver Board",
+      "Stepper Motor Board"
+    ],
+    "markings": [
+      "ULN2003",
+      "ULN2003A",
+      "ULN2003APG",
+      "ULN2003AN"
+    ],
+    "overview": "Switches the four coils of a small stepper motor from ordinary board pins. Four LEDs show the active coil.",
+    "check": "The white five-pin socket fits a 28BYJ-48 motor. Power the motor from a separate 5 V supply, not from a board pin.",
+    "reference": "ULN2003 board",
+    "specs": [
+      {
+        "name": "Chip",
+        "value": "ULN2003A"
+      },
+      {
+        "name": "Channels",
+        "value": "7, of which 4 are used"
+      },
+      {
+        "name": "Chip limit",
+        "value": "500 mA per channel"
+      }
+    ],
+    "interfaces": [
+      "Digital input"
+    ],
+    "pins": [
+      {
+        "name": "IN1 to IN4",
+        "role": "Coil control from your board"
+      },
+      {
+        "name": "+",
+        "role": "Motor power, 5 V for a 28BYJ-48"
+      },
+      {
+        "name": "−",
+        "role": "Ground, shared with your board"
+      },
+      {
+        "name": "White socket",
+        "role": "Motor plug"
+      }
+    ],
+    "projects": [
+      "Turn a pointer to a set angle.",
+      "Build a slow camera slider."
+    ],
+    "related": [
+      "stepper-motor",
+      "arduino-uno"
+    ],
+    "link": "https://www.ti.com/product/ULN2003A",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "relay",
+    "name": "Relay module",
+    "kind": "Output module",
+    "maker": "Various",
+    "labels": [
+      "Relay Module",
+      "Relay"
+    ],
+    "markings": [
+      "SRD-05VDC-SL-C",
+      "SRD-05VDC-SL-A",
+      "JQC-3FF-S-Z"
+    ],
+    "overview": "An electrically controlled switch. A low-voltage signal opens or closes a separate circuit.",
+    "check": "Mains voltage can kill. Practice with low-voltage loads and ask a qualified person to do mains wiring. Some modules switch on when the input is low.",
+    "reference": "5 V single-channel module",
+    "specs": [
+      {
+        "name": "Supply",
+        "value": "5 V"
+      },
+      {
+        "name": "Current when on",
+        "value": "About 70 mA"
+      },
+      {
+        "name": "Contact limit",
+        "value": "10 A at 250 V AC or 30 V DC"
+      }
+    ],
+    "interfaces": [
+      "Digital input"
+    ],
+    "pins": [
+      {
+        "name": "VCC",
+        "role": "Power, 5 V"
+      },
+      {
+        "name": "GND",
+        "role": "Ground"
+      },
+      {
+        "name": "IN",
+        "role": "Control signal"
+      },
+      {
+        "name": "COM",
+        "role": "Common contact"
+      },
+      {
+        "name": "NO",
+        "role": "Connected to COM when on"
+      },
+      {
+        "name": "NC",
+        "role": "Connected to COM when off"
+      }
+    ],
+    "projects": [
+      "Switch a 12 V lamp on a timer.",
+      "Turn on a pump when soil is dry."
+    ],
+    "related": [
+      "soil-moisture",
+      "esp8266"
+    ],
+    "link": "https://lastminuteengineers.com/one-channel-relay-module-arduino-tutorial/",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "piezo-buzzer",
+    "name": "Piezo buzzer",
+    "kind": "Output module",
+    "maker": "Various",
+    "labels": [
+      "Piezo Buzzer",
+      "Buzzer"
+    ],
+    "markings": [
+      "KY-006",
+      "KY-012"
+    ],
+    "overview": "Makes beeps and simple tones. An active buzzer beeps when powered, and a passive one plays the tone you send.",
+    "check": "To tell them apart, connect it briefly to its rated voltage. An active buzzer makes a steady tone and a passive one only clicks.",
+    "reference": "Active or passive buzzer",
+    "specs": [
+      {
+        "name": "Types",
+        "value": "Active and passive"
+      },
+      {
+        "name": "Voltage",
+        "value": "Often 5 V"
+      },
+      {
+        "name": "Typical current",
+        "value": "Under 30 mA"
+      }
+    ],
+    "interfaces": [
+      "Digital input",
+      "PWM"
+    ],
+    "pins": [
+      {
+        "name": "+ or S",
+        "role": "Signal or power, the longer lead"
+      },
+      {
+        "name": "−",
+        "role": "Ground, the shorter lead"
+      },
+      {
+        "name": "VCC",
+        "role": "Power, on three-pin modules"
+      }
+    ],
+    "projects": [
+      "Play a short melody.",
+      "Add an alarm to a door sensor."
+    ],
+    "related": [
+      "reed-switch",
+      "arduino-uno"
+    ],
+    "link": "https://components101.com/misc/buzzer-pinout-working-datasheet",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "servo",
+    "name": "Servo motor",
+    "kind": "Motor",
+    "maker": "Various",
+    "labels": [
+      "Servo Motor",
+      "SG90"
+    ],
+    "markings": [
+      "SG90",
+      "MG90S",
+      "MG995",
+      "MG996R"
+    ],
+    "overview": "A geared motor that turns to an angle and holds it. Most small hobby servos move through about 180 degrees.",
+    "check": "Read the label for the model. Power more than one servo from a separate 5 V supply. A continuous-rotation servo can look identical.",
+    "reference": "SG90",
+    "specs": [
+      {
+        "name": "Example model",
+        "value": "SG90"
+      },
+      {
+        "name": "Supply",
+        "value": "4.8 to 6 V"
+      },
+      {
+        "name": "Travel",
+        "value": "About 180°"
+      },
+      {
+        "name": "Current while moving",
+        "value": "100 to 250 mA"
+      }
+    ],
+    "interfaces": [
+      "PWM"
+    ],
+    "pins": [
+      {
+        "name": "Brown or black",
+        "role": "Ground"
+      },
+      {
+        "name": "Red",
+        "role": "Power, 4.8 to 6 V"
+      },
+      {
+        "name": "Orange, yellow or white",
+        "role": "Control signal"
+      }
+    ],
+    "projects": [
+      "Wave a paper flag.",
+      "Point a sensor in different directions."
+    ],
+    "related": [
+      "joystick",
+      "arduino-uno"
+    ],
+    "link": "https://lastminuteengineers.com/servo-motor-arduino-tutorial/",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "stepper-motor",
+    "name": "Stepper motor",
+    "kind": "Motor",
+    "maker": "Various",
+    "labels": [
+      "Stepper Motor",
+      "28BYJ-48"
+    ],
+    "markings": [
+      "28BYJ-48",
+      "28BYJ48"
+    ],
+    "overview": "A motor that moves in small, equal steps, so it can turn a set amount without a position sensor.",
+    "check": "Read the label for the voltage and gear ratio. Always use a driver board. Never connect the coils to board pins.",
+    "reference": "28BYJ-48",
+    "specs": [
+      {
+        "name": "Example model",
+        "value": "28BYJ-48"
+      },
+      {
+        "name": "Supply",
+        "value": "5 V"
+      },
+      {
+        "name": "Steps per turn",
+        "value": "About 2,048 with 64:1 gears"
+      },
+      {
+        "name": "Current",
+        "value": "About 240 mA"
+      }
+    ],
+    "interfaces": [
+      "Needs a driver board"
+    ],
+    "pins": [
+      {
+        "name": "Red",
+        "role": "Common 5 V wire on a 28BYJ-48"
+      },
+      {
+        "name": "Orange, yellow, pink, blue",
+        "role": "The four coil wires"
+      }
+    ],
+    "projects": [
+      "Make an analog clock hand.",
+      "Rotate a small display stand."
+    ],
+    "related": [
+      "stepper-driver",
+      "arduino-uno"
+    ],
+    "link": "https://lastminuteengineers.com/28byj48-stepper-motor-arduino-tutorial/",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
     "id": "telosb",
     "name": "TelosB",
     "kind": "Wireless module",
@@ -1544,6 +3451,393 @@
     ],
     "related": [],
     "link": "https://www.ti.com/product/CC2420",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "esp-01",
+    "name": "ESP-01",
+    "kind": "Wireless module",
+    "maker": "AI-Thinker",
+    "labels": [
+      "ESP 01"
+    ],
+    "markings": [
+      "ESP-01",
+      "ESP-01S"
+    ],
+    "carries": [
+      "esp8266"
+    ],
+    "overview": "A tiny ESP8266 Wi-Fi module with an eight-pin header. It can add Wi-Fi to another board or run a small program itself.",
+    "check": "Use 3.3 V only. The pins sit in two rows of four, so the module doesn't fit a breadboard directly.",
+    "reference": "ESP-01",
+    "specs": [
+      {
+        "name": "Processor",
+        "value": "ESP8266"
+      },
+      {
+        "name": "Clock speed",
+        "value": "80 or 160 MHz"
+      },
+      {
+        "name": "Wi-Fi",
+        "value": "2.4 GHz"
+      },
+      {
+        "name": "Supply",
+        "value": "3.3 V"
+      }
+    ],
+    "interfaces": [
+      "Wi-Fi",
+      "UART"
+    ],
+    "pins": [
+      {
+        "name": "3V3",
+        "role": "Power, 3.3 V only"
+      },
+      {
+        "name": "GND",
+        "role": "Ground"
+      },
+      {
+        "name": "TX, RX",
+        "role": "Serial output and input"
+      },
+      {
+        "name": "EN",
+        "role": "Hold high to run. Also marked CH_PD"
+      },
+      {
+        "name": "RST",
+        "role": "Pull low to reset"
+      },
+      {
+        "name": "GPIO0",
+        "role": "Pull low at startup to upload code"
+      },
+      {
+        "name": "GPIO2",
+        "role": "General input or output"
+      }
+    ],
+    "projects": [
+      "Send sensor readings over Wi-Fi.",
+      "Build a wireless button."
+    ],
+    "related": [
+      "relay",
+      "dht11"
+    ],
+    "link": "https://docs.ai-thinker.com/en/esp8266",
+    "datasheet": "https://www.espressif.com/sites/default/files/documentation/0a-esp8266ex_datasheet_en.pdf",
+    "pinout": null
+  },
+  {
+    "id": "bluetooth",
+    "name": "Bluetooth module",
+    "kind": "Wireless module",
+    "maker": "Various",
+    "labels": [
+      "Bluetooth Module",
+      "HC-05",
+      "HC-06"
+    ],
+    "markings": [
+      "HC-05",
+      "HC-06",
+      "ZS-040"
+    ],
+    "overview": "A serial Bluetooth adapter. Once paired, it passes data between a phone or computer and your board like a cable.",
+    "check": "Read the label. The HC-05 can start or accept a connection. The HC-06 can only accept one. iPhones can't pair with either for serial data.",
+    "reference": "HC-05",
+    "specs": [
+      {
+        "name": "Example module",
+        "value": "HC-05"
+      },
+      {
+        "name": "Supply",
+        "value": "4 to 6 V"
+      },
+      {
+        "name": "Current",
+        "value": "About 30 mA"
+      },
+      {
+        "name": "Default data rate",
+        "value": "9600 baud on most modules"
+      }
+    ],
+    "interfaces": [
+      "Bluetooth Classic",
+      "UART"
+    ],
+    "pins": [
+      {
+        "name": "VCC",
+        "role": "Power, 5 V on most carriers"
+      },
+      {
+        "name": "GND",
+        "role": "Ground"
+      },
+      {
+        "name": "TXD",
+        "role": "Serial output to your board's RX"
+      },
+      {
+        "name": "RXD",
+        "role": "Serial input. Use 3.3 V logic"
+      },
+      {
+        "name": "STATE",
+        "role": "Shows whether a device is connected"
+      },
+      {
+        "name": "EN or KEY",
+        "role": "Selects command mode"
+      }
+    ],
+    "projects": [
+      "Control a small robot from an Android phone.",
+      "Send readings to a laptop without a cable."
+    ],
+    "related": [
+      "arduino-uno",
+      "motor-driver"
+    ],
+    "link": "https://components101.com/wireless/hc-05-bluetooth-module",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "gsm",
+    "name": "GSM module",
+    "kind": "Wireless module",
+    "maker": "Various",
+    "labels": [
+      "GSM Module",
+      "SIM800L"
+    ],
+    "markings": [
+      "SIM800L",
+      "SIM900A",
+      "SIM900",
+      "SIM800C"
+    ],
+    "overview": "A cellular modem that sends texts, makes calls and uses basic mobile data with a SIM card.",
+    "check": "Check the supply range and whether 2G service still exists where you live. The SIM800L isn't a 5 V part and draws up to 2 A in short bursts.",
+    "reference": "SIM800L",
+    "specs": [
+      {
+        "name": "Example module",
+        "value": "SIM800L"
+      },
+      {
+        "name": "Supply",
+        "value": "3.4 to 4.4 V"
+      },
+      {
+        "name": "Network",
+        "value": "2G GSM and GPRS"
+      }
+    ],
+    "interfaces": [
+      "UART",
+      "Cellular"
+    ],
+    "pins": [
+      {
+        "name": "VCC",
+        "role": "Power, 3.4 to 4.4 V"
+      },
+      {
+        "name": "GND",
+        "role": "Ground"
+      },
+      {
+        "name": "TXD",
+        "role": "Serial output"
+      },
+      {
+        "name": "RXD",
+        "role": "Serial input. Don't connect 5 V logic directly"
+      },
+      {
+        "name": "RST",
+        "role": "Pull low to reset"
+      },
+      {
+        "name": "NET",
+        "role": "Antenna"
+      }
+    ],
+    "projects": [
+      "Text yourself when a sensor trips.",
+      "Report readings from a place without Wi-Fi."
+    ],
+    "related": [
+      "arduino-uno",
+      "pir"
+    ],
+    "link": "https://lastminuteengineers.com/sim800l-gsm-module-arduino-tutorial/",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "nrf24l01",
+    "name": "NRF24L01 radio",
+    "kind": "Wireless module",
+    "maker": "Nordic Semiconductor",
+    "labels": [
+      "NRF24L01"
+    ],
+    "markings": [
+      "NRF24L01",
+      "NRF24L01+"
+    ],
+    "overview": "A low-cost 2.4 GHz radio for sending small messages between boards. You need one at each end.",
+    "check": "Power it from 3.3 V. If the link drops out, add a 10 µF capacitor between VCC and GND.",
+    "reference": "nRF24L01+",
+    "specs": [
+      {
+        "name": "Band",
+        "value": "2.4 GHz"
+      },
+      {
+        "name": "Supply",
+        "value": "1.9 to 3.6 V"
+      },
+      {
+        "name": "Data rate",
+        "value": "Up to 2 Mbps"
+      },
+      {
+        "name": "Logic inputs",
+        "value": "5 V tolerant"
+      }
+    ],
+    "interfaces": [
+      "SPI"
+    ],
+    "pins": [
+      {
+        "name": "VCC",
+        "role": "Power, 3.3 V only"
+      },
+      {
+        "name": "GND",
+        "role": "Ground"
+      },
+      {
+        "name": "CE",
+        "role": "Turns transmit or receive on"
+      },
+      {
+        "name": "CSN",
+        "role": "SPI chip select"
+      },
+      {
+        "name": "SCK",
+        "role": "SPI clock"
+      },
+      {
+        "name": "MOSI, MISO",
+        "role": "SPI data in and out"
+      },
+      {
+        "name": "IRQ",
+        "role": "Optional interrupt output"
+      }
+    ],
+    "projects": [
+      "Build a wireless weather sensor.",
+      "Make a remote control for a model car."
+    ],
+    "related": [
+      "arduino-nano",
+      "arduino-uno"
+    ],
+    "link": "https://lastminuteengineers.com/nrf24l01-arduino-wireless-communication/",
+    "datasheet": "https://www.sparkfun.com/datasheets/Components/SMD/nRF24L01Pluss_Preliminary_Product_Specification_v1_0.pdf",
+    "pinout": null
+  },
+  {
+    "id": "rc522",
+    "name": "RC522 RFID reader",
+    "kind": "Wireless module",
+    "maker": "NXP chip",
+    "labels": [
+      "RFID RC522"
+    ],
+    "markings": [
+      "RFID-RC522",
+      "RC522",
+      "MFRC522"
+    ],
+    "overview": "Reads and writes 13.56 MHz cards and key fobs held close to its printed antenna.",
+    "check": "Use 3.3 V only. It can't read the 125 kHz tags used by many older door systems.",
+    "reference": "MFRC522",
+    "specs": [
+      {
+        "name": "Frequency",
+        "value": "13.56 MHz"
+      },
+      {
+        "name": "Supply",
+        "value": "2.5 to 3.3 V"
+      },
+      {
+        "name": "Read range",
+        "value": "About 5 cm"
+      }
+    ],
+    "interfaces": [
+      "SPI"
+    ],
+    "pins": [
+      {
+        "name": "3.3V",
+        "role": "Power, 3.3 V only"
+      },
+      {
+        "name": "GND",
+        "role": "Ground"
+      },
+      {
+        "name": "SDA",
+        "role": "SPI chip select on this module"
+      },
+      {
+        "name": "SCK",
+        "role": "SPI clock"
+      },
+      {
+        "name": "MOSI, MISO",
+        "role": "SPI data in and out"
+      },
+      {
+        "name": "RST",
+        "role": "Reset and power down"
+      },
+      {
+        "name": "IRQ",
+        "role": "Optional interrupt output"
+      }
+    ],
+    "projects": [
+      "Make a card-operated lock for a box.",
+      "Log who checks a tool in or out."
+    ],
+    "related": [
+      "relay",
+      "arduino-uno"
+    ],
+    "link": "https://lastminuteengineers.com/how-rfid-works-rc522-arduino-tutorial/",
     "datasheet": null,
     "pinout": null
   },
@@ -1637,258 +3931,6 @@
       "arduino-mega-2560"
     ],
     "link": "https://docs.arducam.com/",
-    "datasheet": null,
-    "pinout": null
-  },
-  {
-    "id": "dht11",
-    "name": "DHT11",
-    "kind": "Environmental sensor",
-    "maker": "Aosong",
-    "labels": [],
-    "markings": [
-      "DHT11",
-      "DHT11 Sensor"
-    ],
-    "overview": "A compact digital temperature and humidity sensor, often sold in a perforated blue casing on a three-pin breakout.",
-    "check": "Read the body marking. A bare four-pin device and a breakout can use different layouts.",
-    "reference": "DHT11",
-    "specs": [
-      {
-        "name": "Temperature",
-        "value": "0 to 50 °C"
-      },
-      {
-        "name": "Humidity",
-        "value": "20–80% RH"
-      },
-      {
-        "name": "Sampling",
-        "value": "Up to 1 Hz"
-      }
-    ],
-    "interfaces": [
-      "Single data line"
-    ],
-    "projects": [
-      "Log the temperature of a study area.",
-      "Make a humidity display."
-    ],
-    "related": [
-      "arduino-uno",
-      "arduino-nano"
-    ],
-    "link": "https://learn.adafruit.com/dht/overview",
-    "datasheet": null,
-    "pinout": null
-  },
-  {
-    "id": "bme280",
-    "name": "BME280",
-    "kind": "Environmental sensor",
-    "maker": "Bosch Sensortec",
-    "labels": [],
-    "markings": [
-      "BME280",
-      "BME280 Sensor"
-    ],
-    "overview": "A small digital sensor that measures temperature, humidity and barometric pressure. It is commonly used in weather stations.",
-    "check": "Check the part number. A BMP280 looks similar and lacks a humidity channel.",
-    "reference": "BME280",
-    "specs": [
-      {
-        "name": "Pressure",
-        "value": "300–1100 hPa"
-      },
-      {
-        "name": "Humidity",
-        "value": "0–100% RH"
-      },
-      {
-        "name": "Temperature",
-        "value": "−40 to 85 °C"
-      }
-    ],
-    "interfaces": [
-      "I²C",
-      "SPI"
-    ],
-    "projects": [
-      "Graph changes in air pressure.",
-      "Compare humidity near different plants."
-    ],
-    "related": [
-      "esp32",
-      "rpi-4-b"
-    ],
-    "link": "https://www.bosch-sensortec.com/products/environmental-sensors/humidity-sensors-bme280/",
-    "datasheet": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf",
-    "pinout": null
-  },
-  {
-    "id": "hc-sr04",
-    "name": "HC-SR04",
-    "kind": "Distance sensor",
-    "maker": "Various",
-    "labels": [],
-    "markings": [
-      "HC-SR04",
-      "HCSR04+"
-    ],
-    "overview": "A pair of ultrasonic transducers estimates distance from the travel time of a sound pulse.",
-    "check": "Check the exact module version and match logic levels to the controller.",
-    "reference": "HC-SR04",
-    "specs": [
-      {
-        "name": "Typical range",
-        "value": "2–400 cm"
-      },
-      {
-        "name": "Frequency",
-        "value": "40 kHz"
-      },
-      {
-        "name": "Signals",
-        "value": "Trigger and echo"
-      }
-    ],
-    "interfaces": [
-      "Pulse timing"
-    ],
-    "projects": [
-      "Display the distance to a tabletop object.",
-      "Build a touch-free animation controller."
-    ],
-    "related": [
-      "arduino-uno",
-      "arduino-mega-2560"
-    ],
-    "link": "https://www.sparkfun.com/ultrasonic-distance-sensor-hc-sr04.html",
-    "datasheet": "https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf",
-    "pinout": null
-  },
-  {
-    "id": "mpu6050",
-    "name": "MPU-6050",
-    "kind": "Motion sensor",
-    "maker": "InvenSense",
-    "labels": [],
-    "markings": [
-      "MPU6050",
-      "GY-521"
-    ],
-    "overview": "A six-axis inertial sensor combining a three-axis accelerometer and a three-axis gyroscope.",
-    "check": "Confirm the chip identity. GY-521 is a common carrier and its components may vary.",
-    "reference": "MPU-6050",
-    "specs": [
-      {
-        "name": "Accelerometer",
-        "value": "±2 to ±16 g"
-      },
-      {
-        "name": "Gyroscope",
-        "value": "±250 to ±2000 °/s"
-      },
-      {
-        "name": "Resolution",
-        "value": "16 bit"
-      }
-    ],
-    "interfaces": [
-      "I²C"
-    ],
-    "projects": [
-      "Create a digital spirit level.",
-      "Visualize the movement of a handheld controller."
-    ],
-    "related": [
-      "esp32",
-      "arduino-nano"
-    ],
-    "link": "https://learn.adafruit.com/mpu6050-6-dof-accelerometer-and-gyro/overview",
-    "datasheet": null,
-    "pinout": null
-  },
-  {
-    "id": "pir",
-    "name": "PIR motion sensor",
-    "kind": "Motion sensor",
-    "maker": "Various",
-    "labels": [],
-    "markings": [
-      "HC-SR501"
-    ],
-    "overview": "A passive infrared sensor that responds to changes in infrared energy across its field of view.",
-    "check": "Identify the controller and output pin labels. Adjustment controls vary between modules.",
-    "reference": "PIR motion sensor",
-    "specs": [
-      {
-        "name": "Example module",
-        "value": "HC-SR501"
-      },
-      {
-        "name": "Output",
-        "value": "Digital"
-      },
-      {
-        "name": "Optics",
-        "value": "Fresnel lens"
-      }
-    ],
-    "interfaces": [
-      "Digital output"
-    ],
-    "projects": [
-      "Trigger a welcome animation.",
-      "Light a model room when someone walks past."
-    ],
-    "related": [
-      "arduino-uno",
-      "esp32"
-    ],
-    "link": "https://learn.adafruit.com/pir-passive-infrared-proximity-motion-sensor/overview",
-    "datasheet": null,
-    "pinout": null
-  },
-  {
-    "id": "ssd1306",
-    "name": "SSD1306 OLED",
-    "kind": "Display",
-    "maker": "Solomon Systech",
-    "labels": [],
-    "markings": [
-      "SSD1306",
-      "OLED SSD1306"
-    ],
-    "overview": "A small monochrome display driven by the SSD1306 controller, often used for local measurements and status screens.",
-    "check": "Confirm the controller, display size and interface. An SH1106 display can look almost identical.",
-    "reference": "SSD1306 OLED",
-    "specs": [
-      {
-        "name": "Example panel",
-        "value": "128 × 64 pixels"
-      },
-      {
-        "name": "Color",
-        "value": "Monochrome"
-      },
-      {
-        "name": "Technology",
-        "value": "OLED"
-      }
-    ],
-    "interfaces": [
-      "I²C or SPI"
-    ],
-    "projects": [
-      "Display a scrolling temperature plot.",
-      "Make a miniature desktop clock."
-    ],
-    "related": [
-      "esp32",
-      "arduino-uno"
-    ],
-    "link": "https://learn.adafruit.com/monochrome-oled-breakouts/overview",
     "datasheet": null,
     "pinout": null
   }

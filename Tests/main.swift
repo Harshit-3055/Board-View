@@ -3,7 +3,7 @@ import Foundation
 
 let data = try Data(contentsOf: URL(fileURLWithPath: "Board View/Resources/Boards.json"))
 let profiles = try JSONDecoder().decode([Board].self, from: data)
-let labels = ["Uno-Black", "Uno-Green", "Uno Camera Shield", "Uno WiFi Shield", "Foreign-Label", "ESP32"]
+let labels = ["Arduino-Uno", "Arduino-Uno-Camera-Shield", "Arduino-Uno-WiFi-Shield", "Foreign-Label", "ESP32"]
 let catalog = Catalog(profiles: profiles, modelLabels: labels)
 var checks = 0
 @MainActor func check(_ success: Bool, _ label: String) {
@@ -13,10 +13,10 @@ var checks = 0
 let allAliases = profiles.flatMap { $0.labels.map(Board.key) }
 check(Set(allAliases).count == allAliases.count, "ambiguous aliases")
 check(Set(profiles.map(\.id)).count == profiles.count, "duplicate identifiers")
-check(catalog.resolve("Uno-Black").id == "arduino-uno", "Uno alias")
-check(catalog.resolve("Uno-Green").id == "arduino-uno", "Uno alias")
-check(catalog.resolve("Uno Camera Shield").id != "arduino-uno", "shield identity")
-check(catalog.resolve("Uno WiFi Shield").id != "arduino-uno", "WiFi shield identity")
+check(catalog.resolve("Arduino-Uno").id == "arduino-uno", "Uno label")
+check(catalog.resolve("Uno R3").id == "arduino-uno", "Uno alias")
+check(catalog.resolve("Arduino-Uno-Camera-Shield").id != "arduino-uno", "shield identity")
+check(catalog.resolve("Arduino-Uno-WiFi-Shield").id != "arduino-uno", "WiFi shield identity")
 check(catalog.resolve("Foreign-Label").id == "label/Foreign-Label", "raw label fallback")
 check(catalog.boards.count == profiles.count + 1, "unmapped label in catalog")
 check(Board.key("B+") != Board.key("B"), "plus retained")
@@ -29,37 +29,33 @@ check(abs(ui.minY - 0.6) < 0.00001 && abs(ui.minX - 0.1) < 0.00001, "Vision orig
 func item(_ label: String, score: Float = 0.88, box: CGRect = rect) -> Reading {
     Reading(board: catalog.resolve(label), rawLabel: label, score: score, box: box)
 }
-let u = item("Uno-Black")
-let green = item("Uno-Green")
+let u = item("Arduino-Uno")
+let alias = item("Uno R3")
 let esp = item("ESP32", score: 0.81)
 var filter = Stabilizer()
 check(filter.push([], time: 0) == .searching, "blank")
 check(filter.push([item("ESP32", score: 0.4)], time: 0.2) == .uncertain, "weak detection")
 check(filter.push([u], time: 0.3) == .confirming, "first")
-check(filter.push([green], time: 0.5) == .confirming, "second")
+check(filter.push([alias], time: 0.5) == .confirming, "second")
 check(filter.push([u], time: 0.7) == .match(u), "third")
 check(filter.push([u, esp], time: 0.8) == .uncertain, "close competitor")
-check(filter.push([u, item("Uno-Black", box: other)], time: 0.9) == .uncertain, "two objects")
+check(filter.push([u, item("Arduino-Uno", box: other)], time: 0.9) == .uncertain, "two objects")
 check(filter.push([u], time: 1) == .confirming, "cleared history")
 check(filter.push([u], time: 1.15) == .confirming, "second")
-check(filter.push([item("Uno-Black", box: other)], time: 1.3) == .confirming, "jump reset")
-check(filter.push([item("Uno-Black", box: other)], time: 1.5) == .confirming, "second after jump")
-check(filter.push([item("Uno-Black", box: other)], time: 3.0) == .confirming, "stale frame")
+check(filter.push([item("Arduino-Uno", box: other)], time: 1.3) == .confirming, "jump reset")
+check(filter.push([item("Arduino-Uno", box: other)], time: 1.5) == .confirming, "second after jump")
+check(filter.push([item("Arduino-Uno", box: other)], time: 3.0) == .confirming, "stale frame")
 check(filter.push([], time: 3.1) == .searching, "lost track")
 
-let datasetLabels = [
-    "Mega 2560 (Yellow)", "Mega 2560 (Black)", "Mega 2560 (Blue)", "Uno (Black)", "Uno (Green)",
-    "Uno Camera Shield", "Uno WiFi Shield", "Arduino-Due", "Arduino-leonardo", "Arduino-Micro",
-    "Arduino-Nano", "Arduino-Pro Mini", "Arduino-Zero", "ESP32", "ESP8266", "Jetson Nano",
-    "Jetson TX2", "Raspberry Pi 1 B+", "Raspberry Pi 3 B+", "Raspberry-Pi-1-A+", "Raspberry-Pi-2-B",
-    "Raspberry-Pi-3-A+", "Raspberry-Pi-3-B", "Raspberry-Pi-4-B", "Raspberry-Pi-5", "Raspberry-Pi-Zero",
-    "Raspberry-Pi-Zero-2-W", "Raspberry-Pi-Zero-W", "Raspberry-Pi-Zero-WH", "STM32", "TelosB", "Wemos"
-]
-let published = Catalog(profiles: profiles, modelLabels: datasetLabels)
-check(published.boards.count == profiles.count, "every published label resolves")
-check(profiles.filter(published.covers).count == 29, "only color variations are grouped")
-check(!published.covers(published["dht11"]!), "sensor is not in published detector")
-check(published.resolve("Raspberry Pi 3 B+").id != published.resolve("Raspberry Pi 3 B").id, "Pi plus")
+let modelLabels = try JSONDecoder().decode([String].self,
+    from: Data(contentsOf: URL(fileURLWithPath: "Board View/Resources/class_names.json")))
+let published = Catalog(profiles: profiles, modelLabels: modelLabels)
+check(modelLabels.count == 61 && Set(modelLabels).count == 61, "model classes")
+check(published.boards.count == profiles.count, "every model label has a reviewed profile")
+check(Set(modelLabels.map { published.resolve($0).id }).count == 61, "no two classes share a profile")
+check(Set(profiles.filter { !published.covers($0) }.map(\.id)) == ["bme280", "mpu6050"], "reference-only profiles")
+check(published.resolve("Raspberry-Pi-3-B-Plus").id == "rpi-3-b-plus", "Pi plus")
+check(published.resolve("Raspberry-Pi-3-B").id == "rpi-3-b", "Pi without plus")
 check(published.readMark("ESP32-WROOM-32")?.id == "esp32", "printed module code")
 check(published.readMark("Arduino UNO R3")?.id == "arduino-uno", "printed board revision")
 check(published.readMark("Raspberry Pi 4 Model B Rev 1.1")?.id == "rpi-4-b", "revision suffix")
@@ -69,12 +65,27 @@ check(published.readMark("Arduino") == nil, "manufacturer alone")
 check(published.readMark("Arduino Uno camera and many other parts") == nil, "prose is not a label")
 check(published.readMark("STM") == nil, "no prefix guesses")
 check(published.readMark("IO0") == nil, "no pin matches")
+check(published.readMark("RFID-RC522")?.id == "rc522", "printed module name")
+check(published.readMark("D1 min1")?.id == "wemos", "characters often confused by text recognition")
+check(published.readMark("ÜNO")?.id == "arduino-uno", "stray accents")
+check(published.readMark("DUE") == nil, "a common word needs a detected part")
+check(published.readBadge("DUE")?.id == "arduino-due", "short name on a part")
+check(published.readBadge("OO MEGA")?.id == "arduino-mega-2560", "logo read as letters")
+check(published.readBadge("AT UNO") == nil, "other words beside a short name")
+check(published.readBadge("ZERO CARBON FOOTPRINT") == nil, "a slogan isn't a board name")
+check(published.readBadge("ANALOG IN") == nil, "header labels")
 check(u.board.matches("arduino 328p"), "mixed processor and name search")
 check(published["bme280"]!.matches("bosch i²c"), "protocol search")
 check(published["hc-sr04"]!.matches("hc sr04"), "punctuation search")
 check(!u.board.matches("esp32"), "no unrelated results")
-let marks = profiles.flatMap { $0.markings.map(Board.key) }
-check(Set(marks).count == marks.count, "unambiguous printed identifiers")
+let owners = profiles.flatMap { board in
+    Set((board.markings + (board.badges ?? [])).map(Board.printKey)).map { ($0, board.id) }
+}
+check(Set(owners.map(\.0)).count == owners.count, "unambiguous printed identifiers")
+check(profiles.flatMap { $0.carries ?? [] }.allSatisfy { published[$0] != nil }, "carried modules resolve")
+check(profiles.compactMap(\.pins).flatMap { $0 }.allSatisfy { !$0.name.isEmpty && !$0.role.isEmpty }, "complete pins")
+let boardKinds = ["Microcontroller", "Single-board computer", "Add-on board"]
+check(profiles.filter { !boardKinds.contains($0.kind) && $0.id != "telosb" }.allSatisfy { $0.pins != nil }, "every module lists its pins")
 check(profiles.allSatisfy { !$0.specs.isEmpty && !$0.projects.isEmpty && !$0.check.isEmpty }, "complete profiles")
 check(profiles.allSatisfy { $0.link?.scheme == "https" && ($0.datasheet == nil || $0.datasheet?.scheme == "https") }, "reference links")
 check(profiles.flatMap(\.related).allSatisfy { published[$0] != nil }, "all related boards resolve")
@@ -87,14 +98,58 @@ for pin in pins {
 }
 check(filter.push([item("ESP32", score: .nan)], time: 4) == .searching, "non-finite score")
 check(filter.push([item("ESP32", box: .zero)], time: 4.2) == .searching, "empty box")
-check(filter.push([item("ESP32", score: 0.64)], time: 4.4) == .uncertain, "below threshold")
-check(filter.push([item("ESP32", score: 0.65)], time: 4.6) == .confirming, "threshold inclusive")
+check(filter.push([item("ESP32", score: 0.49)], time: 4.4) == .uncertain, "below threshold")
+check(filter.push([item("ESP32", score: 0.5)], time: 4.6) == .confirming, "threshold inclusive")
 check(filter.push([u], time: 4.8) == .confirming, "changed family")
 filter.reset()
 check(filter.push([u], time: 5) == .confirming, "reset before a new session")
-filter.requiredHits = 1
-check(filter.push([esp], time: 5.1) == .match(esp), "still photo")
-check(filter.push([esp, u], time: 5.2) == .uncertain, "still photo ambiguity")
+filter.reset()
+let middle = CGRect(x: 0.35, y: 0.35, width: 0.3, height: 0.3)
+check(filter.push([u, item("ESP32", box: middle)], time: 5.1) == .confirming, "the centered part wins")
+
+// Photos list every separate part.
+check(Stabilizer.still([]) == .searching, "empty photo")
+check(Stabilizer.still([item("ESP32", score: 0.3)]) == .uncertain, "weak photo")
+check(Stabilizer.still([esp]) == .match(esp), "one part")
+let far = item("ESP32", score: 0.6, box: other)
+check(Stabilizer.still([far, u]) == .several([u, far]), "two parts, strongest first")
+var disputed = u
+disputed.contested = true
+check(Stabilizer.still([esp, u]) == .match(disputed) && !disputed.isSure && u.isSure, "a close rival makes a match unsure")
+check(!item("ESP32", score: 0.6).isSure, "a middling score is only possible")
+
+// The printed name settles look-alikes.
+func mark(_ text: String, box: CGRect = CGRect(x: 0.2, y: 0.26, width: 0.1, height: 0.05), alone: Bool = true) -> Mark {
+    Mark(board: published.readBadge(text)!, text: text, score: 1, box: box, standsAlone: alone)
+}
+func shape(_ label: String, score: Float = 0.8, box: CGRect = rect) -> Reading {
+    Reading(board: published.resolve(label), rawLabel: label, score: score, box: box)
+}
+let renamed = Reading.merge([shape("Arduino-Leonardo")], with: [mark("OO MEGA", alone: false)])
+check(renamed.map(\.board.id) == ["arduino-mega-2560"] && renamed[0].evidence == .print && renamed[0].box == rect, "print beats shape")
+check(Reading.merge([shape("Wemos")], with: [mark("ESP8266MOD")]).map(\.board.id) == ["wemos"], "a module doesn't rename its board")
+check(Reading.merge([shape("Arduino-Nano")], with: [mark("ESP8266MOD"), mark("D1 mini")]).map(\.board.id) == ["wemos"], "the board's name beats its module's")
+check(Reading.merge([shape("Arduino-Nano")], with: [mark("L298N"), mark("HC-05")]).map(\.board.id) == ["arduino-nano"], "conflicting names are ignored")
+check(Reading.merge([shape("Arduino-Nano"), shape("Arduino-Micro")], with: [mark("LEONARDO")]).count == 1, "the look-alike is dropped")
+let tiny = CGRect(x: 0.2, y: 0.26, width: 0.02, height: 0.006)
+check(Reading.merge([shape("ESP32")], with: [mark("UNO", box: tiny)]).map(\.board.id) == ["esp32"], "a tiny pin label isn't a board name")
+check(Reading.merge([shape("Arduino-Uno")], with: [mark("UNO", box: tiny)])[0].evidence == .print, "a tiny name can still agree")
+check(Reading.merge([], with: [mark("RFID-RC522")]).map(\.board.id) == ["rc522"], "a full name works without a shape")
+check(Reading.merge([], with: [mark("DUE", alone: false)]).isEmpty, "a short name doesn't")
+
+// A name stays with its part between text readings.
+var names = NameTracker()
+let nano = shape("Arduino-Nano")
+check(names.wantsText(at: 0, hasObjects: true), "read text at once")
+names.learn([nano], from: [nano], at: 0)
+check(names.turn == 1 && !names.wantsText(at: 0.2, hasObjects: true) && names.wantsText(at: 0.5, hasObjects: true), "try the next direction")
+names.learn(Reading.merge([nano], with: [mark("ESP32-WROOM-32")]), from: [nano], at: 0.5)
+check(names.turn == 1 && !names.wantsText(at: 1.5, hasObjects: true), "keep a direction that works")
+let moved = shape("Arduino-Nano", box: rect.offsetBy(dx: 0.03, dy: 0))
+check(names.apply(to: [moved], at: 0.8).map(\.board.id) == ["esp32"] && names.apply(to: [moved], at: 0.8)[0].box == moved.box, "the name follows its part")
+check(names.apply(to: [shape("Arduino-Nano", box: other)], at: 0.9).map(\.board.id) == ["arduino-nano"], "another part keeps its own label")
+check(names.apply(to: [], at: 1).isEmpty, "a missing part isn't shown")
+check(names.apply(to: [moved], at: 1.6).map(\.board.id) == ["arduino-nano"], "the name expires with its part")
 check(Reading.fromVision(CGRect(x: 2, y: 2, width: 0.2, height: 0.2)).isEmpty, "outside frame")
 let domain = "BoardViewTests.\(UUID().uuidString)"
 let defaults = UserDefaults(suiteName: domain)!
