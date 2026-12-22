@@ -8,12 +8,12 @@ struct BoardDetails: View {
 
     var body: some View {
         NavigationStack {
-            Profile(board: board, catalog: catalog)
+            BoardProfile(board: board, catalog: catalog)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } }
                 }
                 .navigationDestination(for: String.self) { id in
-                    if let next = catalog[id] { Profile(board: next, catalog: catalog) }
+                    if let next = catalog[id] { BoardProfile(board: next, catalog: catalog) }
                 }
         }
         .tint(Theme.mint)
@@ -21,7 +21,8 @@ struct BoardDetails: View {
     }
 }
 
-private struct Profile: View {
+/// Everything about one part. Used in its own sheet and inside projects.
+struct BoardProfile: View {
     let board: Board
     let catalog: Catalog
     @ViewState private var diagram = false
@@ -43,6 +44,7 @@ private struct Profile: View {
                     Text(board.name).font(.largeTitle.bold()).tracking(-1)
                         .accessibilityAddTraits(.isHeader)
                     Text(board.overview).foregroundStyle(Color(white: 0.84)).lineSpacing(4)
+                    OwnControl(board: board).padding(.top, 4)
                 }
                 VStack(alignment: .leading, spacing: 9) {
                     Label("Check the markings", systemImage: "viewfinder").font(.headline).foregroundStyle(Theme.mint)

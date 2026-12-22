@@ -8,7 +8,9 @@ compiler_args=(-module-cache-path "${TMPDIR:-/tmp}/BoardViewModuleCache")
 
 if [[ $# -eq 0 ]]; then
   xcrun swiftc -swift-version 6 "${compiler_args[@]}" "${sources[@]}" \
-    "Board View/Library/Bookmarks.swift" "Board View/Library/HeaderMap.swift" Tests/main.swift -o "$out/tests"
+    "Board View/Library/Bookmarks.swift" "Board View/Library/HeaderMap.swift" \
+    "Board View/Build/Kit.swift" "Board View/Build/Project.swift" "Board View/Build/Wiring.swift" "Board View/Build/Gemini.swift" \
+    Tests/build.swift Tests/main.swift -o "$out/tests"
   "$out/tests"
 else
   xcrun swiftc "${compiler_args[@]}" "${sources[@]}" Tools/CheckPhoto.swift -o "$out/check-photo"

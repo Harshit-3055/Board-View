@@ -25,7 +25,7 @@ struct ScanGuide: View {
                     tip("photo.on.rectangle", "Scan a photo",
                         "Choose a sharp photo. If it shows several parts, each one is listed. Confirm the revision on the board before using a pinout.")
                     tip("lock", "On this device",
-                        "Frames and photos are analyzed locally. Board View doesn’t save them to your library or upload them. Only your bookmarks are stored.")
+                        "Frames and photos are analyzed locally. Board View doesn’t save them to your library or upload them. Your bookmarks, parts and projects stay on this iPhone. When you ask for a project idea in Build, your words and parts list are sent to Google Gemini.")
                     Divider()
                     tip("square.stack", "Sample scans",
                         hasCamera ? "Swipe through three labeled examples to explore the app. Tap Camera to return to live scanning." : "This device has no rear camera. Swipe through the labeled examples or choose a photo to run recognition.")

@@ -180,6 +180,7 @@ struct LibraryView: View {
 
 struct BoardRow: View {
     let board: Board
+    @EnvironmentObject private var kit: Kit
     var body: some View {
         HStack(spacing: 14) {
             ZStack {
@@ -193,6 +194,10 @@ struct BoardRow: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(board.name).font(.headline).foregroundStyle(.white)
                 Text(board.kind).font(.footnote).foregroundStyle(Theme.muted)
+                if kit.count(board.id) > 0 {
+                    Label("\(kit.count(board.id)) in My Parts", systemImage: "checkmark.circle.fill")
+                        .font(.caption.weight(.semibold)).foregroundStyle(Theme.mint)
+                }
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)

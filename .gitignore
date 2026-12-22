@@ -5,7 +5,8 @@
 xcuserdata/
 *.xcuserstate
 DerivedData/
-build/
+# Only the top-level output folder. "Board View/Build" holds source code.
+/build/
 *.ipa
 *.dSYM/
 *.dSYM.zip
@@ -16,6 +17,9 @@ build/
 # Python and notebooks
 .ipynb_checkpoints/
 __pycache__/
+
+# The Gemini key. Never commit it.
+GeminiKey.txt
 
 # Training checkpoints
 *.pt

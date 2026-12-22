@@ -5,7 +5,7 @@
 <h1 align="center">Board View</h1>
 
 <p align="center">
-  Point your iPhone at a board, sensor or module to identify it, then see its specs and connections. Everything runs on the device.
+  Point your iPhone at a board, sensor or module to identify it, then find out what you can build with it.
 </p>
 
 <p align="center">
@@ -22,7 +22,10 @@
 - **Honest results.** Strong matches say "Identified". Guesses say "Possible match" and ask you to check the board.
 - **Offline catalog.** 63 profiles with specs, project ideas and compatible parts. Search by name, processor or protocol.
 - **Connections and pinouts.** Pin names and roles for every module, seven official Arduino PDFs, and interactive Raspberry Pi and ESP32 header maps.
-- **Private by design.** Frames and photos are never uploaded. Only your bookmarks are stored.
+- **My Parts.** Tap "I have this" after a scan, or pick parts from a list, to fill your workbench.
+- **Projects.** 12 built-in projects show what's ready to build and what's one part away. Each has a wiring map, steps you can tick off and starter code.
+- **Plan any idea with Gemini.** Describe a project and get parts, wiring, steps and code. The app checks the wiring before you build.
+- **Private by design.** Frames and photos are never uploaded. Bookmarks, parts and projects stay on the iPhone. When you ask for a project idea, your words, your parts list and any project you want changed are sent to Google Gemini.
 
 ## Getting started
 
@@ -66,6 +69,24 @@ flowchart LR
 
 These are starting values, not measured on iPhone footage.
 
+## Build tab
+
+Built-in projects live in [`Projects.json`](Board%20View/Resources/Projects.json) and work offline. AI projects use the same format, so both go through the same wiring checker.
+
+**The wiring checker** looks for pins that don't exist, pins used twice, missing power or ground, short circuits, 5 V on 3.3 V parts, 5 V signals into 3.3 V boards, analog signals on digital pins and motors connected straight to a board. It knows the Uno, Nano, Leonardo, Mega 2560, ESP32, ESP8266 NodeMCU and Wemos D1 mini. For other controllers, the app says the wiring wasn't checked. It can't find every mistake, so compare each pin with your own parts.
+
+**To use Gemini in your own build:**
+
+1. Create a free key in [Google AI Studio](https://aistudio.google.com/apikey), in a project without billing.
+2. Save it as the only line in `Board View/Resources/GeminiKey.txt`, then build the app.
+
+Git ignores that file, so a fresh clone has no key and only opens the built-in projects. Before you share the app:
+
+- **The key can be extracted from any copy of the app.** Google advises against shipping keys this way. That's fine for your own phone, but move the key to a server, such as [Firebase AI Logic](https://firebase.google.com/docs/ai-logic), before you give the app to others.
+- **Everyone shares one free limit.** If the wiring checker finds a mistake, the app sends one extra request to fix it.
+- **Age rule.** Google [requires users to be 18 or older](https://ai.google.dev/gemini-api/terms) and doesn't allow the API in apps likely to be used by younger people.
+- **Privacy.** On the free plan, Google may use what people type to improve its products, and people may read it. The app says so under the idea box.
+
 ## Accuracy
 
 The model scores 0.953 mAP50 on its validation set. Its documentation calls that optimistic, because those photos come from the same sources as the training photos.
@@ -86,9 +107,10 @@ An informal check on 59 web photos, many without a supported part, gave a more r
 Board View/
 ├── ContentView.swift    Tabs and navigation
 ├── Scan/                Camera, detector, text reading, stabilizer and scan screen
+├── Build/               My Parts, projects, wiring checker and Gemini
 ├── Library/             Catalog, search, bookmarks, details and pinouts
 ├── Design/              Theme, logo and code-drawn board art
-└── Resources/           Core ML model, class names, catalog data and PDFs
+└── Resources/           Core ML model, class names, catalog, projects and PDFs
 Tests/                   Logic checks
 Tools/                   Check script, photo checker, model converter and icon generator
 ```

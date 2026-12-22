@@ -1,0 +1,1293 @@
+[
+  {
+    "id": "line-follower",
+    "title": "Line follower robot",
+    "summary": "A small robot that steers itself along a dark line on a light floor.",
+    "level": "Intermediate",
+    "minutes": 120,
+    "controller": "board",
+    "alternatives": [
+      "arduino-nano"
+    ],
+    "parts": [
+      {
+        "ref": "board",
+        "board": "arduino-uno",
+        "name": "Arduino Uno",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "left",
+        "board": "tcrt5000",
+        "name": "Left line sensor",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "right",
+        "board": "tcrt5000",
+        "name": "Right line sensor",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "driver",
+        "board": "motor-driver",
+        "name": "L298N motor driver",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "motorL",
+        "board": null,
+        "name": "Left gear motor",
+        "quantity": 1,
+        "note": "A robot car kit includes motors, wheels and a frame"
+      },
+      {
+        "ref": "motorR",
+        "board": null,
+        "name": "Right gear motor",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "battery",
+        "board": null,
+        "name": "Battery pack, 7 to 9 V",
+        "quantity": 1,
+        "note": "Such as two 18650 cells in a holder with a switch"
+      },
+      {
+        "ref": "frame",
+        "board": null,
+        "name": "Robot frame with wheels",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "jumpers",
+        "board": null,
+        "name": "Jumper wires",
+        "quantity": 1,
+        "note": "A mixed pack is plenty"
+      }
+    ],
+    "wires": [
+      {
+        "part": "left",
+        "pin": "VCC",
+        "to": "board",
+        "toPin": "5V"
+      },
+      {
+        "part": "left",
+        "pin": "GND",
+        "to": "board",
+        "toPin": "GND"
+      },
+      {
+        "part": "left",
+        "pin": "DO",
+        "to": "board",
+        "toPin": "D2"
+      },
+      {
+        "part": "right",
+        "pin": "VCC",
+        "to": "board",
+        "toPin": "5V"
+      },
+      {
+        "part": "right",
+        "pin": "GND",
+        "to": "board",
+        "toPin": "GND"
+      },
+      {
+        "part": "right",
+        "pin": "DO",
+        "to": "board",
+        "toPin": "D3"
+      },
+      {
+        "part": "driver",
+        "pin": "ENA",
+        "to": "board",
+        "toPin": "D5"
+      },
+      {
+        "part": "driver",
+        "pin": "IN1",
+        "to": "board",
+        "toPin": "D7"
+      },
+      {
+        "part": "driver",
+        "pin": "IN2",
+        "to": "board",
+        "toPin": "D8"
+      },
+      {
+        "part": "driver",
+        "pin": "IN3",
+        "to": "board",
+        "toPin": "D9"
+      },
+      {
+        "part": "driver",
+        "pin": "IN4",
+        "to": "board",
+        "toPin": "D10"
+      },
+      {
+        "part": "driver",
+        "pin": "ENB",
+        "to": "board",
+        "toPin": "D6"
+      },
+      {
+        "part": "driver",
+        "pin": "GND",
+        "to": "board",
+        "toPin": "GND"
+      },
+      {
+        "part": "driver",
+        "pin": "5V",
+        "to": "board",
+        "toPin": "5V"
+      },
+      {
+        "part": "battery",
+        "pin": "+",
+        "to": "driver",
+        "toPin": "12V"
+      },
+      {
+        "part": "battery",
+        "pin": "-",
+        "to": "driver",
+        "toPin": "GND"
+      },
+      {
+        "part": "driver",
+        "pin": "OUT1",
+        "to": "motorL",
+        "toPin": "Lead 1"
+      },
+      {
+        "part": "driver",
+        "pin": "OUT2",
+        "to": "motorL",
+        "toPin": "Lead 2"
+      },
+      {
+        "part": "driver",
+        "pin": "OUT3",
+        "to": "motorR",
+        "toPin": "Lead 1"
+      },
+      {
+        "part": "driver",
+        "pin": "OUT4",
+        "to": "motorR",
+        "toPin": "Lead 2"
+      }
+    ],
+    "steps": [
+      "Fix the motors, wheels and battery holder to the frame. Leave the battery switched off.",
+      "Mount both sensors at the front, facing down, about 3 mm above the floor. Leave a gap slightly wider than the line between them.",
+      "Remove the two small jumpers on ENA and ENB, so the Arduino can control the speed. Keep the 5V jumper on the driver.",
+      "Connect the wires from the Wiring list. Check the battery + and − twice.",
+      "Unplug the wire from the driver's 5V pin while the Arduino is connected to USB, then upload the code.",
+      "Hold each sensor over the line and turn its trimmer until its light changes between the line and the floor.",
+      "Unplug USB, reconnect the 5V wire and switch the battery on. If a wheel turns backward, swap its two motor wires.",
+      "Put the robot on the line. Lower SPEED if it overshoots corners."
+    ],
+    "libraries": [],
+    "code": "// Line follower: two line sensors and an L298N motor driver.\nconst int LEFT_SENSOR = 2, RIGHT_SENSOR = 3;\nconst int ENA = 5, IN1 = 7, IN2 = 8;   // left motor\nconst int ENB = 6, IN3 = 9, IN4 = 10;  // right motor\nconst int SPEED = 130;                 // 0 to 255\nconst int ON_LINE = HIGH;              // use LOW if your sensors work the other way round\n\nvoid drive(int left, int right) {\n  digitalWrite(IN1, left > 0);\n  digitalWrite(IN2, LOW);\n  digitalWrite(IN3, right > 0);\n  digitalWrite(IN4, LOW);\n  analogWrite(ENA, left);\n  analogWrite(ENB, right);\n}\n\nvoid setup() {\n  pinMode(LEFT_SENSOR, INPUT);\n  pinMode(RIGHT_SENSOR, INPUT);\n  int outputs[] = {ENA, IN1, IN2, ENB, IN3, IN4};\n  for (int pin : outputs) pinMode(pin, OUTPUT);\n}\n\nvoid loop() {\n  bool left = digitalRead(LEFT_SENSOR) == ON_LINE;\n  bool right = digitalRead(RIGHT_SENSOR) == ON_LINE;\n\n  if (left && right) drive(0, 0);           // a crossing or the end: stop\n  else if (left) drive(0, SPEED);           // the line is on the left: turn left\n  else if (right) drive(SPEED, 0);          // the line is on the right: turn right\n  else drive(SPEED, SPEED);                 // the line is between the sensors\n}\n",
+    "idea": null
+  },
+  {
+    "id": "parking-alarm",
+    "title": "Parking distance alarm",
+    "summary": "Beeps faster as something gets closer, like a car's parking sensor.",
+    "level": "Beginner",
+    "minutes": 30,
+    "controller": "board",
+    "alternatives": [
+      "arduino-nano"
+    ],
+    "parts": [
+      {
+        "ref": "board",
+        "board": "arduino-uno",
+        "name": "Arduino Uno",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "sonar",
+        "board": "hc-sr04",
+        "name": "Ultrasonic sensor",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "buzzer",
+        "board": "piezo-buzzer",
+        "name": "Passive buzzer",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "breadboard",
+        "board": null,
+        "name": "Breadboard",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "jumpers",
+        "board": null,
+        "name": "Jumper wires",
+        "quantity": 1,
+        "note": "A mixed pack is plenty"
+      }
+    ],
+    "wires": [
+      {
+        "part": "sonar",
+        "pin": "VCC",
+        "to": "board",
+        "toPin": "5V"
+      },
+      {
+        "part": "sonar",
+        "pin": "GND",
+        "to": "board",
+        "toPin": "GND"
+      },
+      {
+        "part": "sonar",
+        "pin": "Trig",
+        "to": "board",
+        "toPin": "D9"
+      },
+      {
+        "part": "sonar",
+        "pin": "Echo",
+        "to": "board",
+        "toPin": "D10"
+      },
+      {
+        "part": "buzzer",
+        "pin": "+",
+        "to": "board",
+        "toPin": "D8"
+      },
+      {
+        "part": "buzzer",
+        "pin": "-",
+        "to": "board",
+        "toPin": "GND"
+      }
+    ],
+    "steps": [
+      "Push the sensor and the buzzer into the breadboard.",
+      "Connect the wires from the Wiring list. The buzzer's longer leg is +.",
+      "Upload the code.",
+      "Move your hand toward the sensor. The beeps should speed up below 60 cm and become steady below 8 cm.",
+      "Open the Serial Monitor at 9600 baud if you want to see the distance."
+    ],
+    "libraries": [],
+    "code": "// Parking alarm: HC-SR04 and a passive buzzer.\nconst int TRIG = 9, ECHO = 10, BUZZER = 8;\n\nfloat distanceCm() {\n  digitalWrite(TRIG, LOW);\n  delayMicroseconds(2);\n  digitalWrite(TRIG, HIGH);\n  delayMicroseconds(10);\n  digitalWrite(TRIG, LOW);\n  unsigned long time = pulseIn(ECHO, HIGH, 25000);  // give up after 25 ms\n  return time == 0 ? 400 : time * 0.0343 / 2;\n}\n\nvoid setup() {\n  pinMode(TRIG, OUTPUT);\n  pinMode(ECHO, INPUT);\n  pinMode(BUZZER, OUTPUT);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  float cm = distanceCm();\n  Serial.println(cm);\n  if (cm < 8) {\n    tone(BUZZER, 1500);                 // very close: steady tone\n    delay(60);\n  } else if (cm < 60) {\n    tone(BUZZER, 1500, 50);\n    delay(60 + (int)(cm * 10));         // closer means a shorter gap\n  } else {\n    noTone(BUZZER);\n    delay(100);\n  }\n}\n",
+    "idea": null
+  },
+  {
+    "id": "room-weather",
+    "title": "Room weather display",
+    "summary": "Shows the room's temperature and humidity on a small OLED screen.",
+    "level": "Beginner",
+    "minutes": 40,
+    "controller": "board",
+    "alternatives": [
+      "arduino-nano"
+    ],
+    "parts": [
+      {
+        "ref": "board",
+        "board": "arduino-uno",
+        "name": "Arduino Uno",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "sensor",
+        "board": "dht11",
+        "name": "DHT11 sensor module",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "screen",
+        "board": "ssd1306",
+        "name": "OLED display, 128 × 64",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "breadboard",
+        "board": null,
+        "name": "Breadboard",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "jumpers",
+        "board": null,
+        "name": "Jumper wires",
+        "quantity": 1,
+        "note": "A mixed pack is plenty"
+      }
+    ],
+    "wires": [
+      {
+        "part": "sensor",
+        "pin": "VCC",
+        "to": "board",
+        "toPin": "5V"
+      },
+      {
+        "part": "sensor",
+        "pin": "GND",
+        "to": "board",
+        "toPin": "GND"
+      },
+      {
+        "part": "sensor",
+        "pin": "DATA",
+        "to": "board",
+        "toPin": "D2"
+      },
+      {
+        "part": "screen",
+        "pin": "VCC",
+        "to": "board",
+        "toPin": "5V"
+      },
+      {
+        "part": "screen",
+        "pin": "GND",
+        "to": "board",
+        "toPin": "GND"
+      },
+      {
+        "part": "screen",
+        "pin": "SDA",
+        "to": "board",
+        "toPin": "A4"
+      },
+      {
+        "part": "screen",
+        "pin": "SCL",
+        "to": "board",
+        "toPin": "A5"
+      }
+    ],
+    "steps": [
+      "Install the two libraries listed with the code, using Library Manager in the Arduino IDE.",
+      "Connect the wires from the Wiring list. Follow the labels on the sensor, because the pin order varies.",
+      "Upload the code.",
+      "If the screen stays blank, change 0x3C to 0x3D in the code.",
+      "Breathe gently on the sensor. The humidity should rise within a few seconds."
+    ],
+    "libraries": [
+      "DHT sensor library by Adafruit",
+      "Adafruit SSD1306"
+    ],
+    "code": "// Room weather: DHT11 and a 128 x 64 OLED.\n#include <Wire.h>\n#include <Adafruit_GFX.h>\n#include <Adafruit_SSD1306.h>\n#include <DHT.h>\n\nDHT dht(2, DHT11);  // use DHT22 for the white sensor\nAdafruit_SSD1306 display(128, 64, &Wire, -1);\n\nvoid setup() {\n  dht.begin();\n  display.begin(SSD1306_SWITCHCAPVCC, 0x3C);\n  display.setTextColor(SSD1306_WHITE);\n}\n\nvoid loop() {\n  float temperature = dht.readTemperature();\n  float humidity = dht.readHumidity();\n\n  display.clearDisplay();\n  display.setCursor(0, 8);\n  if (isnan(temperature) || isnan(humidity)) {\n    display.setTextSize(1);\n    display.print(\"Check the sensor\");\n  } else {\n    display.setTextSize(3);\n    display.print(temperature, 0);\n    display.print(\" C\");\n    display.setCursor(0, 40);\n    display.setTextSize(2);\n    display.print(humidity, 0);\n    display.print(\"% humid\");\n  }\n  display.display();\n  delay(2000);\n}\n",
+    "idea": null
+  },
+  {
+    "id": "plant-alarm",
+    "title": "Thirsty plant alarm",
+    "summary": "Chirps when a plant's soil gets too dry.",
+    "level": "Beginner",
+    "minutes": 30,
+    "controller": "board",
+    "alternatives": [
+      "arduino-nano"
+    ],
+    "parts": [
+      {
+        "ref": "board",
+        "board": "arduino-uno",
+        "name": "Arduino Uno",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "soil",
+        "board": "soil-moisture",
+        "name": "Soil moisture sensor",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "buzzer",
+        "board": "piezo-buzzer",
+        "name": "Passive buzzer",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "breadboard",
+        "board": null,
+        "name": "Breadboard",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "jumpers",
+        "board": null,
+        "name": "Jumper wires",
+        "quantity": 1,
+        "note": "A mixed pack is plenty"
+      }
+    ],
+    "wires": [
+      {
+        "part": "soil",
+        "pin": "VCC",
+        "to": "board",
+        "toPin": "D7"
+      },
+      {
+        "part": "soil",
+        "pin": "GND",
+        "to": "board",
+        "toPin": "GND"
+      },
+      {
+        "part": "soil",
+        "pin": "AO",
+        "to": "board",
+        "toPin": "A0"
+      },
+      {
+        "part": "buzzer",
+        "pin": "+",
+        "to": "board",
+        "toPin": "D8"
+      },
+      {
+        "part": "buzzer",
+        "pin": "-",
+        "to": "board",
+        "toPin": "GND"
+      }
+    ],
+    "steps": [
+      "Connect the wires from the Wiring list. The sensor gets its power from pin D7, so it's only on while measuring. That slows corrosion.",
+      "Upload the code and open the Serial Monitor at 9600 baud.",
+      "Note the reading with the prongs in dry soil, then in wet soil.",
+      "Set DRY in the code to a number between the two, and upload again.",
+      "Push the prongs into the soil. Keep the small signal board dry."
+    ],
+    "libraries": [],
+    "code": "// Thirsty plant alarm: resistive soil sensor and a passive buzzer.\nconst int SOIL_POWER = 7, SOIL = A0, BUZZER = 8;\nconst int DRY = 700;                          // higher readings mean drier soil\nconst unsigned long WAIT = 60000;             // check once a minute\n\nvoid setup() {\n  pinMode(SOIL_POWER, OUTPUT);\n  pinMode(BUZZER, OUTPUT);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  digitalWrite(SOIL_POWER, HIGH);\n  delay(50);\n  int reading = analogRead(SOIL);\n  digitalWrite(SOIL_POWER, LOW);\n  Serial.println(reading);\n\n  if (reading > DRY) {\n    for (int i = 0; i < 3; i++) {\n      tone(BUZZER, 2200, 80);\n      delay(160);\n    }\n  }\n  delay(WAIT);\n}\n",
+    "idea": null
+  },
+  {
+    "id": "motion-alarm",
+    "title": "Motion alarm",
+    "summary": "Sounds an alarm when someone walks past.",
+    "level": "Beginner",
+    "minutes": 25,
+    "controller": "board",
+    "alternatives": [
+      "arduino-nano"
+    ],
+    "parts": [
+      {
+        "ref": "board",
+        "board": "arduino-uno",
+        "name": "Arduino Uno",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "motion",
+        "board": "pir",
+        "name": "PIR motion sensor",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "buzzer",
+        "board": "piezo-buzzer",
+        "name": "Passive buzzer",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "jumpers",
+        "board": null,
+        "name": "Jumper wires",
+        "quantity": 1,
+        "note": "A mixed pack is plenty"
+      }
+    ],
+    "wires": [
+      {
+        "part": "motion",
+        "pin": "VCC",
+        "to": "board",
+        "toPin": "5V"
+      },
+      {
+        "part": "motion",
+        "pin": "GND",
+        "to": "board",
+        "toPin": "GND"
+      },
+      {
+        "part": "motion",
+        "pin": "OUT",
+        "to": "board",
+        "toPin": "D2"
+      },
+      {
+        "part": "buzzer",
+        "pin": "+",
+        "to": "board",
+        "toPin": "D8"
+      },
+      {
+        "part": "buzzer",
+        "pin": "-",
+        "to": "board",
+        "toPin": "GND"
+      }
+    ],
+    "steps": [
+      "Connect the wires from the Wiring list. Lift the white dome if you need to read the pin labels.",
+      "Upload the code and wait a minute. The sensor needs that time to settle.",
+      "Walk past it. The alarm should sound.",
+      "Turn the two trimmers on the sensor to change its range and how long it stays on."
+    ],
+    "libraries": [],
+    "code": "// Motion alarm: PIR sensor and a passive buzzer.\nconst int MOTION = 2, BUZZER = 8;\n\nvoid setup() {\n  pinMode(MOTION, INPUT);\n  pinMode(BUZZER, OUTPUT);\n  delay(30000);  // let the sensor settle\n}\n\nvoid loop() {\n  if (digitalRead(MOTION) == HIGH) {\n    tone(BUZZER, 1800);\n    delay(150);\n    tone(BUZZER, 1200);\n    delay(150);\n  } else {\n    noTone(BUZZER);\n  }\n}\n",
+    "idea": null
+  },
+  {
+    "id": "night-light",
+    "title": "Automatic night light",
+    "summary": "An LED that fades up as the room gets dark.",
+    "level": "Beginner",
+    "minutes": 25,
+    "controller": "board",
+    "alternatives": [
+      "arduino-nano"
+    ],
+    "parts": [
+      {
+        "ref": "board",
+        "board": "arduino-uno",
+        "name": "Arduino Uno",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "light",
+        "board": "ldr",
+        "name": "Light sensor module",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "led",
+        "board": null,
+        "name": "LED",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "resistor",
+        "board": null,
+        "name": "220 Ω resistor",
+        "quantity": 1,
+        "note": "Protects the LED"
+      },
+      {
+        "ref": "breadboard",
+        "board": null,
+        "name": "Breadboard",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "jumpers",
+        "board": null,
+        "name": "Jumper wires",
+        "quantity": 1,
+        "note": "A mixed pack is plenty"
+      }
+    ],
+    "wires": [
+      {
+        "part": "light",
+        "pin": "VCC",
+        "to": "board",
+        "toPin": "5V"
+      },
+      {
+        "part": "light",
+        "pin": "GND",
+        "to": "board",
+        "toPin": "GND"
+      },
+      {
+        "part": "light",
+        "pin": "AO",
+        "to": "board",
+        "toPin": "A0"
+      },
+      {
+        "part": "resistor",
+        "pin": "Either end",
+        "to": "board",
+        "toPin": "D9"
+      },
+      {
+        "part": "resistor",
+        "pin": "Other end",
+        "to": "led",
+        "toPin": "Long leg"
+      },
+      {
+        "part": "led",
+        "pin": "Short leg",
+        "to": "board",
+        "toPin": "GND"
+      }
+    ],
+    "steps": [
+      "Connect the sensor.",
+      "Put the resistor between D9 and the LED's long leg. Connect the short leg to GND.",
+      "Upload the code and open the Serial Monitor at 9600 baud.",
+      "Note the readings in bright light and with the sensor covered. Put them in BRIGHT and DARK, then upload again.",
+      "Cover the sensor. The LED should fade up."
+    ],
+    "libraries": [],
+    "code": "// Night light: light sensor and an LED.\nconst int LIGHT = A0, LED = 9;\nconst int BRIGHT = 200;  // reading in a bright room\nconst int DARK = 800;    // reading with the sensor covered\n\nvoid setup() {\n  pinMode(LED, OUTPUT);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int reading = analogRead(LIGHT);\n  Serial.println(reading);\n  int glow = constrain(map(reading, BRIGHT, DARK, 0, 255), 0, 255);\n  analogWrite(LED, glow);\n  delay(50);\n}\n",
+    "idea": null
+  },
+  {
+    "id": "card-lock",
+    "title": "Card-operated lock",
+    "summary": "Tap the right card and a servo opens the latch on a box.",
+    "level": "Intermediate",
+    "minutes": 60,
+    "controller": "board",
+    "alternatives": [
+      "arduino-nano"
+    ],
+    "parts": [
+      {
+        "ref": "board",
+        "board": "arduino-uno",
+        "name": "Arduino Uno",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "reader",
+        "board": "rc522",
+        "name": "RC522 card reader",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "latch",
+        "board": "servo",
+        "name": "Servo motor",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "box",
+        "board": null,
+        "name": "Small box with a simple latch",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "jumpers",
+        "board": null,
+        "name": "Jumper wires",
+        "quantity": 1,
+        "note": "A mixed pack is plenty"
+      }
+    ],
+    "wires": [
+      {
+        "part": "reader",
+        "pin": "3.3V",
+        "to": "board",
+        "toPin": "3.3V"
+      },
+      {
+        "part": "reader",
+        "pin": "GND",
+        "to": "board",
+        "toPin": "GND"
+      },
+      {
+        "part": "reader",
+        "pin": "SDA",
+        "to": "board",
+        "toPin": "D10"
+      },
+      {
+        "part": "reader",
+        "pin": "SCK",
+        "to": "board",
+        "toPin": "D13"
+      },
+      {
+        "part": "reader",
+        "pin": "MOSI",
+        "to": "board",
+        "toPin": "D11"
+      },
+      {
+        "part": "reader",
+        "pin": "MISO",
+        "to": "board",
+        "toPin": "D12"
+      },
+      {
+        "part": "reader",
+        "pin": "RST",
+        "to": "board",
+        "toPin": "D9"
+      },
+      {
+        "part": "latch",
+        "pin": "Red",
+        "to": "board",
+        "toPin": "5V"
+      },
+      {
+        "part": "latch",
+        "pin": "Brown",
+        "to": "board",
+        "toPin": "GND"
+      },
+      {
+        "part": "latch",
+        "pin": "Orange",
+        "to": "board",
+        "toPin": "D3"
+      }
+    ],
+    "steps": [
+      "Install the MFRC522 library in the Arduino IDE.",
+      "Connect the reader. It must use 3.3 V. Connecting it to 5 V can destroy it.",
+      "Connect the servo and upload the code.",
+      "Open the Serial Monitor at 9600 baud and tap your card. Copy its number into MY_CARD and upload again.",
+      "Fix the servo so its arm blocks the lid at 0 degrees and clears it at 90 degrees.",
+      "Tap the card. The latch should open for five seconds. This is a fun project, not real security, because card numbers can be copied."
+    ],
+    "libraries": [
+      "MFRC522"
+    ],
+    "code": "// Card lock: RC522 reader and a servo latch.\n#include <SPI.h>\n#include <MFRC522.h>\n#include <Servo.h>\n\nconst char MY_CARD[] = \"00 00 00 00\";  // replace with your card's number\nMFRC522 reader(10, 9);                 // SDA, RST\nServo latch;\n\nvoid setup() {\n  Serial.begin(9600);\n  SPI.begin();\n  reader.PCD_Init();\n  latch.attach(3);\n  latch.write(0);  // closed\n}\n\nvoid loop() {\n  if (!reader.PICC_IsNewCardPresent() || !reader.PICC_ReadCardSerial()) return;\n\n  String number = \"\";\n  for (byte i = 0; i < reader.uid.size; i++) {\n    if (i > 0) number += ' ';\n    if (reader.uid.uidByte[i] < 0x10) number += '0';\n    number += String(reader.uid.uidByte[i], HEX);\n  }\n  number.toUpperCase();\n  Serial.println(number);\n\n  if (number == MY_CARD) {\n    latch.write(90);  // open\n    delay(5000);\n    latch.write(0);\n  }\n  reader.PICC_HaltA();\n}\n",
+    "idea": null
+  },
+  {
+    "id": "joystick-arm",
+    "title": "Joystick servo control",
+    "summary": "Move a servo by hand with a thumbstick. A first step toward a robot arm.",
+    "level": "Beginner",
+    "minutes": 25,
+    "controller": "board",
+    "alternatives": [
+      "arduino-nano"
+    ],
+    "parts": [
+      {
+        "ref": "board",
+        "board": "arduino-uno",
+        "name": "Arduino Uno",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "stick",
+        "board": "joystick",
+        "name": "Joystick module",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "arm",
+        "board": "servo",
+        "name": "Servo motor",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "jumpers",
+        "board": null,
+        "name": "Jumper wires",
+        "quantity": 1,
+        "note": "A mixed pack is plenty"
+      }
+    ],
+    "wires": [
+      {
+        "part": "stick",
+        "pin": "+5V",
+        "to": "board",
+        "toPin": "5V"
+      },
+      {
+        "part": "stick",
+        "pin": "GND",
+        "to": "board",
+        "toPin": "GND"
+      },
+      {
+        "part": "stick",
+        "pin": "VRx",
+        "to": "board",
+        "toPin": "A0"
+      },
+      {
+        "part": "stick",
+        "pin": "SW",
+        "to": "board",
+        "toPin": "D2"
+      },
+      {
+        "part": "arm",
+        "pin": "Red",
+        "to": "board",
+        "toPin": "5V"
+      },
+      {
+        "part": "arm",
+        "pin": "Brown",
+        "to": "board",
+        "toPin": "GND"
+      },
+      {
+        "part": "arm",
+        "pin": "Orange",
+        "to": "board",
+        "toPin": "D9"
+      }
+    ],
+    "steps": [
+      "Connect the wires from the Wiring list.",
+      "Upload the code.",
+      "Push the stick left and right. The servo should turn and stay where you leave it.",
+      "Press the stick to return to the middle.",
+      "If the servo twitches or the board restarts, power the servo from a separate 5 V supply and join the grounds."
+    ],
+    "libraries": [],
+    "code": "// Joystick servo: the stick changes the angle, a press centers it.\n#include <Servo.h>\n\nconst int STICK = A0, BUTTON = 2;\nServo arm;\nfloat angle = 90;\n\nvoid setup() {\n  pinMode(BUTTON, INPUT_PULLUP);\n  arm.attach(9);\n}\n\nvoid loop() {\n  int push = analogRead(STICK) - 512;\n  if (abs(push) > 60) angle += push / 200.0;  // ignore small movements near the center\n  if (digitalRead(BUTTON) == LOW) angle = 90;\n  angle = constrain(angle, 0, 180);\n  arm.write((int)angle);\n  delay(15);\n}\n",
+    "idea": null
+  },
+  {
+    "id": "sonar-sweep",
+    "title": "Sweeping radar",
+    "summary": "A sensor sweeps from side to side and draws what's around it as a live graph.",
+    "level": "Intermediate",
+    "minutes": 50,
+    "controller": "board",
+    "alternatives": [
+      "arduino-nano"
+    ],
+    "parts": [
+      {
+        "ref": "board",
+        "board": "arduino-uno",
+        "name": "Arduino Uno",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "sonar",
+        "board": "hc-sr04",
+        "name": "Ultrasonic sensor",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "neck",
+        "board": "servo",
+        "name": "Servo motor",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "mount",
+        "board": null,
+        "name": "Tape or a small bracket",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "jumpers",
+        "board": null,
+        "name": "Jumper wires",
+        "quantity": 1,
+        "note": "A mixed pack is plenty"
+      }
+    ],
+    "wires": [
+      {
+        "part": "sonar",
+        "pin": "VCC",
+        "to": "board",
+        "toPin": "5V"
+      },
+      {
+        "part": "sonar",
+        "pin": "GND",
+        "to": "board",
+        "toPin": "GND"
+      },
+      {
+        "part": "sonar",
+        "pin": "Trig",
+        "to": "board",
+        "toPin": "D11"
+      },
+      {
+        "part": "sonar",
+        "pin": "Echo",
+        "to": "board",
+        "toPin": "D12"
+      },
+      {
+        "part": "neck",
+        "pin": "Red",
+        "to": "board",
+        "toPin": "5V"
+      },
+      {
+        "part": "neck",
+        "pin": "Brown",
+        "to": "board",
+        "toPin": "GND"
+      },
+      {
+        "part": "neck",
+        "pin": "Orange",
+        "to": "board",
+        "toPin": "D9"
+      }
+    ],
+    "steps": [
+      "Fix the sensor to the servo's arm so it faces forward when the servo is centered.",
+      "Leave enough slack in the wires for the sensor to turn.",
+      "Connect the wires from the Wiring list and upload the code.",
+      "Open Tools, then Serial Plotter, at 9600 baud. Dips in the line are objects.",
+      "Put a cup and a book at different distances and watch where they appear."
+    ],
+    "libraries": [],
+    "code": "// Sweeping radar: HC-SR04 on a servo. Open the Serial Plotter.\n#include <Servo.h>\n\nconst int TRIG = 11, ECHO = 12;\nServo neck;\n\nint distanceCm() {\n  digitalWrite(TRIG, LOW);\n  delayMicroseconds(2);\n  digitalWrite(TRIG, HIGH);\n  delayMicroseconds(10);\n  digitalWrite(TRIG, LOW);\n  unsigned long time = pulseIn(ECHO, HIGH, 12000);  // about 2 m at most\n  return time == 0 ? 200 : (int)(time * 0.0343 / 2);\n}\n\nvoid look(int angle) {\n  neck.write(angle);\n  delay(40);\n  Serial.print(\"Angle:\");\n  Serial.print(angle);\n  Serial.print(\",Distance:\");\n  Serial.println(distanceCm());\n}\n\nvoid setup() {\n  pinMode(TRIG, OUTPUT);\n  pinMode(ECHO, INPUT);\n  neck.attach(9);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  for (int angle = 15; angle <= 165; angle += 3) look(angle);\n  for (int angle = 165; angle >= 15; angle -= 3) look(angle);\n}\n",
+    "idea": null
+  },
+  {
+    "id": "clap-light",
+    "title": "Clap switch",
+    "summary": "Clap twice to turn a light on or off.",
+    "level": "Beginner",
+    "minutes": 25,
+    "controller": "board",
+    "alternatives": [
+      "arduino-nano"
+    ],
+    "parts": [
+      {
+        "ref": "board",
+        "board": "arduino-uno",
+        "name": "Arduino Uno",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "ear",
+        "board": "sound-sensor",
+        "name": "Sound sensor",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "led",
+        "board": null,
+        "name": "LED",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "resistor",
+        "board": null,
+        "name": "220 Ω resistor",
+        "quantity": 1,
+        "note": "Protects the LED"
+      },
+      {
+        "ref": "breadboard",
+        "board": null,
+        "name": "Breadboard",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "jumpers",
+        "board": null,
+        "name": "Jumper wires",
+        "quantity": 1,
+        "note": "A mixed pack is plenty"
+      }
+    ],
+    "wires": [
+      {
+        "part": "ear",
+        "pin": "VCC",
+        "to": "board",
+        "toPin": "5V"
+      },
+      {
+        "part": "ear",
+        "pin": "GND",
+        "to": "board",
+        "toPin": "GND"
+      },
+      {
+        "part": "ear",
+        "pin": "OUT",
+        "to": "board",
+        "toPin": "D2"
+      },
+      {
+        "part": "resistor",
+        "pin": "Either end",
+        "to": "board",
+        "toPin": "D8"
+      },
+      {
+        "part": "resistor",
+        "pin": "Other end",
+        "to": "led",
+        "toPin": "Long leg"
+      },
+      {
+        "part": "led",
+        "pin": "Short leg",
+        "to": "board",
+        "toPin": "GND"
+      }
+    ],
+    "steps": [
+      "Connect the sensor. The signal pin may be marked OUT or DO.",
+      "Put the resistor between D8 and the LED's long leg. Connect the short leg to GND.",
+      "Upload the code.",
+      "Turn the trimmer until the sensor's light is off in silence and flashes when you clap.",
+      "Clap twice, about half a second apart."
+    ],
+    "libraries": [],
+    "code": "// Clap switch: two claps within a second toggle the light.\nconst int SOUND = 2, LED = 8;\nconst int LOUD = LOW;  // use HIGH if your sensor works the other way round\nunsigned long lastClap = 0;\nbool lightOn = false;\n\nvoid setup() {\n  pinMode(SOUND, INPUT);\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  if (digitalRead(SOUND) != LOUD) return;\n\n  unsigned long now = millis();\n  if (now - lastClap < 1000) {\n    lightOn = !lightOn;\n    digitalWrite(LED, lightOn);\n    lastClap = 0;\n  } else {\n    lastClap = now;\n  }\n  delay(200);  // ignore the echo of the same clap\n}\n",
+    "idea": null
+  },
+  {
+    "id": "digital-level",
+    "title": "Digital spirit level",
+    "summary": "Shows how far a surface is tilted, in degrees.",
+    "level": "Intermediate",
+    "minutes": 45,
+    "controller": "board",
+    "alternatives": [
+      "arduino-nano"
+    ],
+    "parts": [
+      {
+        "ref": "board",
+        "board": "arduino-uno",
+        "name": "Arduino Uno",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "motion",
+        "board": "mpu6050",
+        "name": "MPU-6050 motion sensor",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "screen",
+        "board": "ssd1306",
+        "name": "OLED display, 128 × 64",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "breadboard",
+        "board": null,
+        "name": "Breadboard",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "jumpers",
+        "board": null,
+        "name": "Jumper wires",
+        "quantity": 1,
+        "note": "A mixed pack is plenty"
+      }
+    ],
+    "wires": [
+      {
+        "part": "motion",
+        "pin": "VCC",
+        "to": "board",
+        "toPin": "5V"
+      },
+      {
+        "part": "motion",
+        "pin": "GND",
+        "to": "board",
+        "toPin": "GND"
+      },
+      {
+        "part": "motion",
+        "pin": "SDA",
+        "to": "board",
+        "toPin": "A4"
+      },
+      {
+        "part": "motion",
+        "pin": "SCL",
+        "to": "board",
+        "toPin": "A5"
+      },
+      {
+        "part": "screen",
+        "pin": "VCC",
+        "to": "board",
+        "toPin": "5V"
+      },
+      {
+        "part": "screen",
+        "pin": "GND",
+        "to": "board",
+        "toPin": "GND"
+      },
+      {
+        "part": "screen",
+        "pin": "SDA",
+        "to": "board",
+        "toPin": "A4"
+      },
+      {
+        "part": "screen",
+        "pin": "SCL",
+        "to": "board",
+        "toPin": "A5"
+      }
+    ],
+    "steps": [
+      "Install the Adafruit SSD1306 library in the Arduino IDE.",
+      "Connect the wires. Both modules share A4 and A5, which is normal for I²C.",
+      "Upload the code. If the screen stays blank, change 0x3C to 0x3D.",
+      "Lay the sensor flat. The number should be close to zero.",
+      "Tape everything to a straight piece of wood to use it as a level."
+    ],
+    "libraries": [
+      "Adafruit SSD1306"
+    ],
+    "code": "// Digital level: MPU-6050 and a 128 x 64 OLED on the same I2C bus.\n#include <Wire.h>\n#include <Adafruit_GFX.h>\n#include <Adafruit_SSD1306.h>\n\nconst int MPU = 0x68;\nAdafruit_SSD1306 display(128, 64, &Wire, -1);\nfloat smooth = 0;\n\nint16_t readWord() {\n  int high = Wire.read();\n  int low = Wire.read();\n  return (int16_t)((high << 8) | low);\n}\n\nvoid setup() {\n  Wire.begin();\n  Wire.beginTransmission(MPU);\n  Wire.write(0x6B);  // wake the sensor\n  Wire.write(0);\n  Wire.endTransmission();\n  display.begin(SSD1306_SWITCHCAPVCC, 0x3C);\n  display.setTextColor(SSD1306_WHITE);\n}\n\nvoid loop() {\n  Wire.beginTransmission(MPU);\n  Wire.write(0x3B);  // first acceleration value\n  Wire.endTransmission(false);\n  Wire.requestFrom(MPU, 6);\n  float x = readWord(), y = readWord(), z = readWord();\n\n  float angle = atan2(x, sqrt(y * y + z * z)) * 180 / PI;\n  smooth = smooth * 0.8 + angle * 0.2;\n\n  display.clearDisplay();\n  display.setTextSize(3);\n  display.setCursor(10, 8);\n  display.print(smooth, 1);\n  int bubble = constrain(64 + (int)(smooth * 2), 6, 122);\n  display.drawRect(0, 48, 128, 14, SSD1306_WHITE);\n  display.fillCircle(bubble, 55, 5, SSD1306_WHITE);\n  display.display();\n  delay(40);\n}\n",
+    "idea": null
+  },
+  {
+    "id": "web-thermometer",
+    "title": "Wi-Fi thermometer",
+    "summary": "Read the room's temperature from any phone on your Wi-Fi.",
+    "level": "Intermediate",
+    "minutes": 45,
+    "controller": "board",
+    "alternatives": null,
+    "parts": [
+      {
+        "ref": "board",
+        "board": "esp32",
+        "name": "ESP32 board",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "sensor",
+        "board": "dht11",
+        "name": "DHT11 sensor module",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "breadboard",
+        "board": null,
+        "name": "Breadboard",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "jumpers",
+        "board": null,
+        "name": "Jumper wires",
+        "quantity": 1,
+        "note": "A mixed pack is plenty"
+      }
+    ],
+    "wires": [
+      {
+        "part": "sensor",
+        "pin": "VCC",
+        "to": "board",
+        "toPin": "3.3V"
+      },
+      {
+        "part": "sensor",
+        "pin": "GND",
+        "to": "board",
+        "toPin": "GND"
+      },
+      {
+        "part": "sensor",
+        "pin": "DATA",
+        "to": "board",
+        "toPin": "GPIO4"
+      }
+    ],
+    "steps": [
+      "Install the ESP32 boards package and the DHT library in the Arduino IDE.",
+      "Connect the wires. Use 3.3 V, because the ESP32's pins can't take 5 V.",
+      "Put your Wi-Fi name and password in the code, then upload it.",
+      "Open the Serial Monitor at 115200 baud. It shows an address such as 192.168.1.20.",
+      "Open that address in a browser on a phone using the same Wi-Fi."
+    ],
+    "libraries": [
+      "DHT sensor library by Adafruit"
+    ],
+    "code": "// Wi-Fi thermometer: ESP32 and DHT11.\n#include <WiFi.h>\n#include <WebServer.h>\n#include <DHT.h>\n\nconst char* NETWORK = \"your-wifi-name\";\nconst char* PASSWORD = \"your-wifi-password\";\n\nDHT dht(4, DHT11);\nWebServer server(80);\n\nvoid showPage() {\n  float temperature = dht.readTemperature();\n  float humidity = dht.readHumidity();\n  String page = \"<meta name='viewport' content='width=device-width'><meta http-equiv='refresh' content='5'>\";\n  page += \"<body style='font-family:sans-serif;text-align:center'><h1>\";\n  if (isnan(temperature) || isnan(humidity)) page += \"Check the sensor\";\n  else page += String(temperature, 1) + \" &deg;C</h1><h1>\" + String(humidity, 0) + \" % humidity\";\n  page += \"</h1></body>\";\n  server.send(200, \"text/html\", page);\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  dht.begin();\n  WiFi.begin(NETWORK, PASSWORD);\n  while (WiFi.status() != WL_CONNECTED) delay(300);\n  Serial.println(WiFi.localIP());\n  server.on(\"/\", showPage);\n  server.begin();\n}\n\nvoid loop() {\n  server.handleClient();\n}\n",
+    "idea": null
+  }
+]

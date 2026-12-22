@@ -183,4 +183,5 @@ do {
     _ = try Detector(catalog: Catalog(profiles: profiles), modelURL: URL(fileURLWithPath: "/not-a-model"))
     check(false, "missing labels")
 } catch DetectorError.labels { check(true, "missing labels") }
+try await checkBuild(profiles) { check($0, $1) }
 print("Passed \(checks) checks across \(profiles.count) profiles.")

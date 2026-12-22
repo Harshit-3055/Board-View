@@ -5,12 +5,14 @@ typealias ViewState<Value> = SwiftUI.State<Value>
 
 private enum SectionTab: String, CaseIterable {
     case scan = "Scan"
+    case build = "Build"
     case catalog = "Catalog"
     case saved = "Saved"
 
     var symbol: String {
         switch self {
         case .scan: "viewfinder"
+        case .build: "hammer"
         case .catalog: "square.grid.2x2"
         case .saved: "bookmark"
         }
@@ -21,6 +23,8 @@ struct ContentView: View {
     private let catalog: Catalog
     @StateObject private var scanner: Scanner
     @StateObject private var saved = Bookmarks()
+    @StateObject private var kit = Kit()
+    @StateObject private var workshop: Workshop
     @ViewState private var tab = SectionTab.scan
     @ViewState private var selected: Board?
     @ViewState private var guide = false
@@ -30,6 +34,7 @@ struct ContentView: View {
     init(catalog: Catalog = .bundled()) {
         self.catalog = catalog
         _scanner = StateObject(wrappedValue: Scanner(catalog: catalog))
+        _workshop = StateObject(wrappedValue: Workshop(catalog: catalog))
     }
 
     private var scanActive: Bool {
@@ -43,6 +48,8 @@ struct ContentView: View {
                 case .scan:
                     ScanView(scanner: scanner, picking: $picking, catalog: catalog, open: { selected = $0 },
                              showGuide: { guide = true }, browse: { tab = .catalog })
+                case .build:
+                    BuildView(catalog: catalog, open: { selected = $0 }, scan: { tab = .scan })
                 case .catalog, .saved:
                     LibraryView(catalog: catalog, savedOnly: tab == .saved,
                                 open: { selected = $0 }, browse: { tab = .catalog })
@@ -73,6 +80,8 @@ struct ContentView: View {
             }
         }
         .environmentObject(saved)
+        .environmentObject(kit)
+        .environmentObject(workshop)
     }
 
     private var tabBar: some View {

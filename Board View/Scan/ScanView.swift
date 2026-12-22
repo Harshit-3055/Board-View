@@ -8,6 +8,7 @@ struct ScanView: View {
     let open: (Board) -> Void
     let showGuide: () -> Void
     let browse: () -> Void
+    @EnvironmentObject private var kit: Kit
     @ViewState private var pickerItem: PhotosPickerItem?
     @ViewState private var loading = false
     @Environment(\.openURL) private var openURL
@@ -278,6 +279,7 @@ struct ScanView: View {
                 }
                 BookmarkButton(board: board).background(.white.opacity(0.07), in: Circle())
             }
+            OwnControl(board: board).frame(maxWidth: .infinity, alignment: .leading)
             Button { open(board) } label: { ActionLabel(title: "View details", icon: "arrow.right") }
                 .accessibilityIdentifier("open-details")
         }
@@ -313,6 +315,15 @@ struct ScanView: View {
                     }
                     BookmarkButton(board: part.board)
                 }
+            }
+            if parts.contains(where: { kit.count($0.board.id) == 0 }) {
+                Button {
+                    // Two of the same part in the photo count as two.
+                    let seen = Dictionary(grouping: parts, by: \.board.id).mapValues(\.count)
+                    withAnimation { for (id, count) in seen where kit.count(id) == 0 { kit.set(id, to: count) } }
+                } label: { ActionLabel(title: "I have all of these", icon: "plus") }
+            } else {
+                Label("All in My Parts", systemImage: "checkmark.circle.fill").font(.headline).foregroundStyle(Theme.mint)
             }
         }
         .buttonStyle(.plain)
