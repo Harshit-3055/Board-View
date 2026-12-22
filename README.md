@@ -1,51 +1,147 @@
-# Board View
+<p align="center">
+  <img src="Board%20View/Assets.xcassets/AppIcon.appiconset/AppIcon.png" width="112" alt="Board View app icon">
+</p>
 
-An offline SwiftUI scanner and electronics catalog for iPhone, targeting iOS 17 or later in portrait. This project uses Apple frameworks. It requires no API keys, server or Swift packages.
+<h1 align="center">Board View</h1>
 
-## Run the app
+<p align="center">
+  Point your iPhone at an electronics board to identify it, then see its specs and pinout. Everything runs on the device.
+</p>
 
-1. Open `Board View.xcodeproj` in Xcode. This project uses the Xcode 27 project format.
-2. Select the **Board View** scheme. For a physical iPhone, choose your team under **Signing & Capabilities** and a unique bundle identifier if needed. The original template identifier is still in the project.
-3. Run on an iPhone and allow camera access. Hold one board in focus. Use the pause button to freeze a result, then tap **View details**. Tap the bookmark to save the family on this device.
-4. Without a rear camera the app opens a labeled sample carousel. To run actual inference on a bundled image, go to **Scan → ? → Analyze the Uno photo**. Use the photo button for a picture from your library.
+<p align="center">
+  <img src="https://img.shields.io/badge/iOS-17%2B-6BF8AD?style=flat-square&labelColor=0B0D0F" alt="iOS 17 or later">
+  <img src="https://img.shields.io/badge/SwiftUI-Core%20ML%20%2B%20Vision-6BF8AD?style=flat-square&labelColor=0B0D0F" alt="SwiftUI, Core ML and Vision">
+  <img src="https://img.shields.io/badge/dependencies-none-6BF8AD?style=flat-square&labelColor=0B0D0F" alt="No dependencies">
+</p>
 
-**The trained YOLO11s detector is bundled.** The live camera and photo picker use the 640 × 640 Core ML export in `Board View/Resources/BoardDetector.mlpackage` with its original ordered `class_names.json`. Xcode compiles it automatically. No separate import or download is required.
+## Features
 
-The 32 [IoTKITs classes](https://pmc.ncbi.nlm.nih.gov/articles/PMC12149570/) map to 29 profiles. Uno and Mega colors share their family profiles. A trailing dash in four Raspberry Pi labels represents the plus variant. The final 48 columns of the model's 80-column output are padding. Six additional catalog entries are reference only. Confirm the printed revision before using a pinout.
+- **Live scanning.** A bundled YOLO11s detector looks for 32 trained classes, covering 29 board and shield families.
+- **Photo scanning.** Pick a picture from your library and run the same detector on it.
+- **Offline catalog.** Browse 35 boards, sensors and modules with specs, project ideas and compatible parts. Search by name, processor or protocol.
+- **Pinouts.** Seven official Arduino PDFs are included, along with interactive Raspberry Pi and ESP32 header maps.
+- **Bookmarks.** Save components for quick access.
+- **Private by design.** Frames and photos are never uploaded. Only your bookmarks are stored.
 
-If the model is removed, Apple Vision can still read supported printed markings. The sample carousel is pre-labeled. Use **Analyze the Uno photo** to run inference.
+## Getting started
 
-Neither mode uploads photos or video. Only bookmarked identifiers persist. The catalog, seven Arduino PDFs and interactive Raspberry Pi and ESP32 header maps work offline. Links to manufacturer documentation and datasheets open external websites. A photo stored only in iCloud may require a download by the system picker.
+You need a Mac with Xcode 27. There are no packages to install and no API keys to set up.
 
-## Replace the model after future training
+1. Clone the repository and open `Board View.xcodeproj`.
+2. Select the **Board View** scheme.
+3. To run on an iPhone, choose your team under **Signing & Capabilities** and set a unique bundle identifier.
+4. Run the app and allow camera access.
 
-1. Finish training and evaluation in your existing notebook. Run the supplied [export notebook](Tools/IoTKITs_iOS_Export.ipynb) against your own trusted `best.pt`. It exports a 640 × 640 Core ML detector with embedded non-maximum suppression and a matching ordered label list.
-2. Unzip the export. Place both `BoardDetector.mlpackage` and `class_names.json` in [Board View/Resources](Board%20View/Resources), beside `Boards.json`. Keep the package intact. The synchronized Xcode folder includes the files automatically. Rebuild and confirm the scan guide says **Board detection**.
-3. Check the exported label spellings against `labels` in [Boards.json](Board%20View/Resources/Boards.json). Unknown classes remain visible by their raw name. `markings` is the separate allowlist for OCR. Editing these strings does not train a new object class.
+Hold one board steady in the frame. Tap **Pause scan** to freeze a result or **View details** to open its profile.
 
-The detector expects Vision object observations and Core ML outputs called `confidence` and `coordinates`. An incompatible package, missing labels or an unexpected class raises an error. Remove the pair and rebuild to return to printed labels.
+The simulator has no rear camera, so the app opens on three pre-labeled sample scans. Use the photo button to run the detector there.
 
-## Verify
+## How it works
 
-From the project root, run the logic checks, the photo checker or an unsigned device build.
+```mermaid
+flowchart LR
+    A[Camera or photo] --> B[Centered square crop]
+    B --> C{Model bundled?}
+    C -- Yes --> D[YOLO11s with Core ML]
+    C -- No --> E[Printed text with Vision]
+    D --> F[Stabilizer]
+    E --> F
+    F --> G[Catalog profile]
+```
+
+The stabilizer decides when a result is reliable enough to show:
+
+| Setting | Value |
+|---|---|
+| Minimum score | 0.65 |
+| Matching camera frames in a row | 3 |
+| Longest gap between frames | 0.55 s |
+| Minimum box overlap between frames | 0.35 IoU |
+| Sampling rate | Up to 8 fps with the model, 5 fps with text |
+
+A photo needs only one reading. A second strong subject or a close competing family gives "No clear match" instead of a guess. These are starting values, not measured accuracy.
+
+## Known limitations
+
+- **The bundled Uno photo isn't recognized yet.** **Analyze the Uno photo** in the scan guide currently finds no match. When the same photo is placed on a white background, the model labels it an Arduino Leonardo.
+- **Accuracy hasn't been measured on real-world photos.** Treat a match as a suggestion and check the markings on the board.
+- **A match names a family, not a revision.** Confirm the printed revision before you use a pinout.
+- **Six catalog entries are reference only.** The detector isn't trained on the DHT11, BME280, HC-SR04, MPU6050, PIR sensor or SSD1306.
+
+## Project structure
+
+```text
+Board View/
+├── ContentView.swift    Tabs and navigation
+├── Scan/                Camera, detector, stabilizer and scan screen
+├── Library/             Catalog, search, bookmarks, details and pinouts
+├── Design/              Theme, logo and code-drawn board art
+└── Resources/           Core ML model, class names, catalog data and PDFs
+Tests/                   Logic checks
+Tools/                   Check script, photo checker, icon generator and export notebook
+```
+
+## Run the checks
+
+Run these from the project root:
 
 ```sh
-export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+# Logic checks
 Tools/check.sh
-Tools/check.sh "Board View/Resources/UnoSample.png"
+
+# Run the detector on a photo from your Mac
 Tools/check.sh --model "Board View/Resources/BoardDetector.mlpackage" /path/to/board.jpg
+
+# Read printed markings instead
+Tools/check.sh /path/to/board.jpg
+
+# Unsigned device build
 xcodebuild -project "Board View.xcodeproj" -scheme "Board View" \
   -configuration Release -destination "generic/platform=iOS" \
   CODE_SIGNING_ALLOWED=NO build
 ```
 
-The camera samples up to eight frames per second in detector mode and five in label mode. A result needs three consecutive observations with a score of at least 0.65, a gap of at most 0.55 seconds and 0.35 intersection over union. A second strong subject or a close competing family can block a result. Still images use one observation and retain the ambiguity checks. These are starting settings, not measured accuracy.
+The checks run from the command line. The Xcode project has no test target.
 
-For device validation, compare the same centered photo in the app and Mac checker. Move a board near every edge of the square preview, cover it, then remove it. Check empty desks, unrelated objects, two boards, low light and different board revisions. Check permission denial, leaving Scan, backgrounding the app, a phone interruption and resuming a paused result. Use the export’s `phone_checks.csv` for device timing, misses and false positives.
+<details>
+<summary><strong>What to test on an iPhone</strong></summary>
+
+- Compare the same centered photo in the app and the Mac photo checker.
+- Move a board near each edge of the preview, cover it, then remove it.
+- Try an empty desk, unrelated objects, two boards at once, low light and different revisions.
+- Deny camera access, leave the Scan tab, send the app to the background and take a phone call.
+- Pause a result and resume it.
+- Record timing, misses and false positives in the `phone_checks.csv` file from the model export.
+
+</details>
+
+## Replace the model
+
+1. Train a detector, then run the [export notebook](Tools/IoTKITs_iOS_Export.ipynb) on your own trusted `best.pt`. It creates a 640 × 640 Core ML model with built-in non-maximum suppression and a matching label list.
+2. Put `BoardDetector.mlpackage` and `class_names.json` in [`Board View/Resources`](Board%20View/Resources). Always replace both together.
+3. Compare the exported labels with `labels` in [`Boards.json`](Board%20View/Resources/Boards.json). A label with no match still appears under its raw name.
+4. Rebuild and confirm that the scan guide says **Board detection**.
+
+<details>
+<summary><strong>Model and label details</strong></summary>
+
+- The app expects Core ML outputs named `confidence` and `coordinates`. An incompatible model, missing labels or an unexpected class shows an error.
+- The model has 80 output columns. The first 32 are trained classes and the other 48 are padding.
+- Color variants of the Uno and Mega share one profile.
+- A trailing dash in four Raspberry Pi labels stands for the plus variant, so `Raspberry Pi 3 B-` means 3 B+.
+- `markings` in `Boards.json` lists the printed names that text recognition accepts. Editing it doesn't teach the detector a new class.
+- To use text recognition only, remove both files and rebuild.
+
+</details>
 
 ## Credits
 
-- Based on the supplied BoardLens starter and export notebook. The local catalog includes a documentation URL for each reference.
-- [Arduino Uno photo](https://commons.wikimedia.org/wiki/File:Arduino-uno-perspective-transparent.png) by Creative Tools, transparent version by JotaCartas, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). The source PNG is bundled unchanged.
-- Original Arduino diagrams for [Uno R3](https://docs.arduino.cc/resources/pinouts/A000066-full-pinout.pdf), [Mega](https://docs.arduino.cc/resources/pinouts/A000067-full-pinout.pdf), [Nano](https://docs.arduino.cc/resources/pinouts/A000005-full-pinout.pdf), [Due](https://docs.arduino.cc/resources/pinouts/A000056-full-pinout.pdf), [Leonardo](https://docs.arduino.cc/resources/pinouts/A000057-full-pinout.pdf), [Micro](https://docs.arduino.cc/resources/pinouts/A000053-full-pinout.pdf) and [Zero](https://docs.arduino.cc/resources/pinouts/ABX00003-full-pinout.pdf) are bundled unchanged under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-- Header assignments follow [Raspberry Pi hardware documentation](https://www.raspberrypi.com/documentation/computers/raspberry-pi.html#gpio), [Pinout.xyz](https://pinout.xyz/) and the [Espressif DevKitC V4 guide](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html). The catalog’s artwork is illustrative.
+- **Classes:** [IoTKITs dataset paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC12149570/).
+- **Starter:** the app is based on the BoardLens starter and export notebook.
+- **Arduino Uno photo:** [original](https://commons.wikimedia.org/wiki/File:Arduino-uno-perspective-transparent.png) by Creative Tools, transparent version by JotaCartas, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Bundled unchanged.
+- **Arduino pinouts:** [Uno R3](https://docs.arduino.cc/resources/pinouts/A000066-full-pinout.pdf), [Mega](https://docs.arduino.cc/resources/pinouts/A000067-full-pinout.pdf), [Nano](https://docs.arduino.cc/resources/pinouts/A000005-full-pinout.pdf), [Due](https://docs.arduino.cc/resources/pinouts/A000056-full-pinout.pdf), [Leonardo](https://docs.arduino.cc/resources/pinouts/A000057-full-pinout.pdf), [Micro](https://docs.arduino.cc/resources/pinouts/A000053-full-pinout.pdf) and [Zero](https://docs.arduino.cc/resources/pinouts/ABX00003-full-pinout.pdf), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Bundled unchanged.
+- **Header maps:** [Raspberry Pi documentation](https://www.raspberrypi.com/documentation/computers/raspberry-pi.html#gpio), [Pinout.xyz](https://pinout.xyz/) and the [Espressif DevKitC V4 guide](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html).
+
+## License
+
+No license has been chosen for this project yet. Third-party material keeps its own terms, listed above. The bundled model was trained with [Ultralytics](https://ultralytics.com/license) YOLO11s, and its metadata declares AGPL-3.0.
