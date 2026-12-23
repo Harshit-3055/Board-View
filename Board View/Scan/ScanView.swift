@@ -9,6 +9,17 @@ struct ScanView: View {
     let showGuide: () -> Void
     let browse: () -> Void
     @EnvironmentObject private var kit: Kit
+    @EnvironmentObject private var history: History
+    @EnvironmentObject private var testSet: TestSet
+    @EnvironmentObject private var workshop: Workshop
+    @ViewState private var showsHistory = false
+    @ViewState private var mistake: Mistake?
+    @ViewState private var pinned: PinnedBoard?
+    /// The right part, after someone corrected the scanner.
+    @ViewState private var corrected: (wrong: String, right: Board?)?
+    @ViewState private var notice: String?
+    @ViewState private var isFreezing = false
+    @ViewState private var startZoom: CGFloat = 1
     @ViewState private var pickerItem: PhotosPickerItem?
     @ViewState private var loading = false
     @Environment(\.openURL) private var openURL
@@ -36,6 +47,7 @@ struct ScanView: View {
 
     private var currentBoard: Board? {
         if let sampleIndex { return samples[sampleIndex] }
+        if let match, let corrected, corrected.wrong == match.board.id { return corrected.right }
         return match?.board
     }
 
@@ -55,6 +67,8 @@ struct ScanView: View {
                         .padding(.vertical, 4)
                     if let board = currentBoard {
                         resultCard(board)
+                    } else if match != nil, corrected != nil {
+                        unlistedCard
                     } else if !parts.isEmpty {
                         partsCard
                     } else {
@@ -80,12 +94,95 @@ struct ScanView: View {
             self.pickerItem = nil
         }
         .sensoryFeedback(.success, trigger: !parts.isEmpty) { _, now in now && !scanner.paused }
+        .onChange(of: parts.map(\.board.id)) {
+            guard sampleIndex == nil else { return }
+            for part in parts.reversed() where catalog[part.board.id] != nil { history.add(part.board.id, isSure: part.isSure) }
+        }
+        .onChange(of: scanner.paused) { _, paused in if !paused { corrected = nil } }
+        .onChange(of: scanner.still == nil) { corrected = nil }
+        .task(id: notice) {
+            guard notice != nil else { return }
+            try? await Task.sleep(for: .seconds(4))
+            if !Task.isCancelled { withAnimation { notice = nil } }
+        }
+        .sheet(isPresented: $showsHistory) { HistoryView(catalog: catalog) }
+        .sheet(item: $mistake) { mistake in
+            CorrectionView(mistake: mistake, catalog: catalog) { truth in
+                keep(mistake.image, mistake.reading, truth: truth)
+                withAnimation { corrected = (mistake.reading.board.id, catalog[truth]) }
+            }
+        }
+        .fullScreenCover(item: $pinned) { subject in
+            if let layout = PinLayout.find(subject.board.id) { PinView(subject: subject, layout: layout) }
+        }
+    }
+
+    // MARK: Checking a result
+
+    /// Freeze the picture, then do something with it and the part in it.
+    private func freeze(_ part: Reading, then use: @escaping (CGImage, Reading) -> Void) {
+        guard !isFreezing else { return }
+        isFreezing = true
+        Task {
+            defer { isFreezing = false }
+            guard let (image, result) = await scanner.freeze() else {
+                withAnimation { notice = "The picture wasn't ready. Try again." }
+                return
+            }
+            // The last frame can be newer than the one on screen, so use the part's place in that frame.
+            let found: [Reading] = switch result {
+            case .match(let reading): [reading]
+            case .several(let readings): readings
+            default: []
+            }
+            let same = found.filter { $0.board.id == part.board.id }
+            use(image, same.max { $0.box.overlap(part.box) < $1.box.overlap(part.box) } ?? part)
+        }
+    }
+
+    private func keep(_ image: CGImage, _ reading: Reading, truth: String) {
+        do {
+            try testSet.add(image, reading, truth: truth)
+            withAnimation { notice = "Kept in your test photos." }
+        } catch { withAnimation { notice = "The photo couldn't be saved." } }
+    }
+
+    private func confirm(_ part: Reading) {
+        let wasLive = scanner.source == .camera && !scanner.paused
+        freeze(part) { image, reading in
+            keep(image, reading, truth: reading.board.id)
+            if wasLive, scanner.paused { scanner.togglePause() }
+        }
+    }
+
+    /// "Is this right?" with a yes and a no.
+    @ViewBuilder private func question(_ part: Reading) -> some View {
+        if let notice {
+            Label(notice, systemImage: "checkmark.circle").font(.footnote).foregroundStyle(Theme.muted).frame(minHeight: 40)
+        } else if corrected?.wrong != part.board.id {
+            HStack(spacing: 8) {
+                Text("Is this right?").font(.subheadline).foregroundStyle(Theme.muted)
+                Spacer(minLength: 0)
+                answer("Yes", "checkmark") { confirm(part) }.accessibilityHint("Keeps the photo on this iPhone")
+                answer("No", "xmark") { freeze(part) { mistake = Mistake(image: $0, reading: $1) } }.accessibilityHint("Lets you pick the right part")
+            }
+            .disabled(isFreezing)
+        }
+    }
+
+    private func answer(_ title: String, _ icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: icon).font(.subheadline.weight(.semibold)).padding(.horizontal, 14).frame(minHeight: 40)
+                .background(Color.white.opacity(0.07), in: Capsule()).overlay { Capsule().strokeBorder(Theme.edge) }
+        }
     }
 
     private var header: some View {
         HStack(spacing: 10) {
             Wordmark()
             Spacer(minLength: 4)
+            Button { showsHistory = true } label: { CircleIcon(symbol: "clock.arrow.circlepath") }
+                .accessibilityLabel("Recent scans")
             Button { picking = true } label: {
                 CircleIcon(symbol: "photo.on.rectangle")
             }
@@ -128,23 +225,57 @@ struct ScanView: View {
                 if !loading { badge.padding(13) }
             }
             .overlay(alignment: .topTrailing) {
-                if scanner.canLight {
-                    Button { scanner.toggleTorch() } label: {
-                        CircleIcon(symbol: scanner.torch ? "bolt.fill" : "bolt.slash", highlighted: scanner.torch)
-                            .background(.black.opacity(0.6), in: Circle())
-                    }
-                    .padding(10)
-                    .accessibilityLabel(scanner.torch ? "Turn off light" : "Turn on light")
-                }
+                if scanner.canLight { lightButton }
+            }
+            .overlay(alignment: .bottomTrailing) {
+                if canZoom { zoomButton }
             }
             .clipShape(RoundedRectangle(cornerRadius: 28))
             .overlay { RoundedRectangle(cornerRadius: 28).strokeBorder(.white.opacity(0.14)) }
             .contentShape(Rectangle())
+            .simultaneousGesture(pinch)
+            .onChange(of: scanner.zoom) { _, zoom in if zoom == zoom.rounded() { startZoom = zoom } }
             .simultaneousGesture(DragGesture(minimumDistance: 30).onEnded { drag in
                 if sampleIndex != nil, abs(drag.translation.width) > abs(drag.translation.height) {
                     step(drag.translation.width > 0 ? -1 : 1)
                 }
             })
+        }
+    }
+
+    private var pinch: some Gesture {
+        MagnifyGesture()
+            .onChanged { value in if canZoom { scanner.setZoom(startZoom * value.magnification) } }
+            .onEnded { _ in startZoom = scanner.zoom }
+    }
+
+    private var lightButton: some View {
+        Button { scanner.toggleTorch() } label: {
+            CircleIcon(symbol: scanner.torch ? "bolt.fill" : "bolt.slash", highlighted: scanner.torch)
+                .background(.black.opacity(0.6), in: Circle())
+        }
+        .padding(10)
+        .accessibilityLabel(scanner.torch ? "Turn off light" : "Turn on light")
+    }
+
+    private var zoomButton: some View {
+        let label = Double(scanner.zoom).formatted(.number.precision(.fractionLength(0...1)))
+        // Tapping goes through 1, 2 and 3 times.
+        return Button { scanner.setZoom(scanner.zoom >= 3 ? 1 : scanner.zoom.rounded(.down) + 1, smoothly: true) } label: {
+            Text("\(label)×")
+                .font(.subheadline.bold()).monospacedDigit().foregroundStyle(scanner.zoom > 1 ? Theme.mint : .white)
+                .frame(width: 44, height: 44).background(.black.opacity(0.6), in: Circle()).overlay { Circle().strokeBorder(Theme.edge) }
+        }
+        .buttonStyle(.plain).padding(10)
+        .accessibilityLabel("Zoom").accessibilityValue("\(label) times")
+        .accessibilityHint("Changes between 1, 2 and 3 times")
+    }
+
+    private var canZoom: Bool {
+        guard scanner.source == .camera, scanner.still == nil else { return false }
+        switch scanner.state {
+        case .waiting, .ready: return true
+        default: return false
         }
     }
 
@@ -272,20 +403,49 @@ struct ScanView: View {
                         Text(board.name)
                             .font(.system(.title, weight: .bold)).tracking(-0.8)
                             .multilineTextAlignment(.leading)
-                        if sampleIndex == nil, let match { evidence(match) }
+                        if sampleIndex == nil, let match {
+                            if corrected != nil { Label("Corrected by you", systemImage: "pencil").font(.footnote).foregroundStyle(Theme.muted) } else { evidence(match) }
+                        }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
                 }
                 BookmarkButton(board: board).background(.white.opacity(0.07), in: Circle())
             }
-            OwnControl(board: board).frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: 10) {
+                OwnControl(board: board).fixedSize()
+                if sampleIndex == nil, let match, PinLayout.find(board.id) != nil {
+                    Button { freeze(match) { pinned = PinnedBoard(image: $0, board: board, reading: $1) } } label: {
+                        Label("Pin names", systemImage: "mappin.and.ellipse").font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                            .padding(.horizontal, 12).frame(minHeight: 44)
+                            .background(Color.white.opacity(0.07), in: Capsule()).overlay { Capsule().strokeBorder(Theme.edge) }
+                    }
+                    .disabled(isFreezing)
+                    .accessibilityHint("Shows each pin's name over your board")
+                }
+                Spacer(minLength: 0)
+            }
             Button { open(board) } label: { ActionLabel(title: "View details", icon: "arrow.right") }
                 .accessibilityIdentifier("open-details")
+            let uses = workshop.projects(using: board.id).count
+            if uses > 0 {
+                Text("Used in \(uses) \(uses == 1 ? "project" : "projects")").font(.footnote).foregroundStyle(Theme.muted)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            if sampleIndex == nil, let match { question(match) }
         }
         .buttonStyle(.plain)
         .padding(19)
         .panel()
+    }
+
+    /// Shown after someone says a part isn't in the catalog.
+    private var unlistedCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Not in the catalog").font(.title2.bold())
+            Text("Thanks. The photo is kept with your test photos, so a later model can be checked against it.").font(.subheadline).foregroundStyle(Theme.muted)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading).padding(19).panel()
     }
 
     /// Say what a result is based on, so a guess never looks like a fact.
@@ -313,9 +473,18 @@ struct ScanView: View {
                         }
                         .contentShape(Rectangle())
                     }
+                    Menu {
+                        if PinLayout.find(part.board.id) != nil {
+                            Button { freeze(part) { pinned = PinnedBoard(image: $0, board: part.board, reading: $1) } } label: { Label("Pin names", systemImage: "mappin.and.ellipse") }
+                        }
+                        Button { confirm(part) } label: { Label("This is right", systemImage: "checkmark") }
+                        Button { freeze(part) { mistake = Mistake(image: $0, reading: $1) } } label: { Label("Wrong part", systemImage: "xmark") }
+                    } label: { Image(systemName: "ellipsis").font(.headline).frame(width: 44, height: 44).contentShape(Rectangle()) }
+                    .accessibilityLabel("More for \(part.board.name)")
                     BookmarkButton(board: part.board)
                 }
             }
+            if let notice { Label(notice, systemImage: "checkmark.circle").font(.footnote).foregroundStyle(Theme.muted) }
             if parts.contains(where: { kit.count($0.board.id) == 0 }) {
                 Button {
                     // Two of the same part in the photo count as two.

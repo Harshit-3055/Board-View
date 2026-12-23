@@ -3933,5 +3933,447 @@
     "link": "https://docs.arducam.com/",
     "datasheet": null,
     "pinout": null
+  },
+  {
+    "id": "pico",
+    "name": "Raspberry Pi Pico",
+    "kind": "Microcontroller",
+    "maker": "Raspberry Pi",
+    "labels": [
+      "Raspberry Pi Pico",
+      "RPi Pico"
+    ],
+    "markings": [
+      "Raspberry Pi Pico",
+      "Raspberry Pi Pico W",
+      "Raspberry Pi Pico H",
+      "Raspberry Pi Pico WH",
+      "FCC ID:2ABCB-PICOW",
+      "ID:2ABCB-PICOW",
+      "IC:20953-PICOW"
+    ],
+    "badges": [
+      "PICO",
+      "PICO W",
+      "PICO H",
+      "PICO WH"
+    ],
+    "overview": "A small, low-cost board with 26 pins you can program in MicroPython or C. It's a microcontroller, so it runs one program instead of Linux.",
+    "check": "Read the name along the board's long edge. The Pico W adds Wi-Fi and has a metal cover on the end away from the USB port.",
+    "reference": "Raspberry Pi Pico (RP2040)",
+    "specs": [
+      {
+        "name": "Processor",
+        "value": "RP2040, dual-core Cortex-M0+"
+      },
+      {
+        "name": "Clock speed",
+        "value": "Up to 133 MHz"
+      },
+      {
+        "name": "Memory",
+        "value": "264 KB SRAM, 2 MB flash"
+      },
+      {
+        "name": "Operating voltage",
+        "value": "3.3 V"
+      },
+      {
+        "name": "Analog inputs",
+        "value": "3"
+      }
+    ],
+    "interfaces": [
+      "I²C",
+      "SPI",
+      "UART",
+      "PWM",
+      "USB"
+    ],
+    "projects": [
+      "Make a game with a button and a light.",
+      "Sound an alarm when a room gets too warm."
+    ],
+    "related": [
+      "potentiometer",
+      "push-button",
+      "dht11"
+    ],
+    "link": "https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html",
+    "datasheet": "https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf",
+    "pinout": null
+  },
+  {
+    "id": "led",
+    "name": "LED",
+    "kind": "Basic part",
+    "maker": "Various",
+    "labels": [
+      "Light-emitting diode"
+    ],
+    "markings": [],
+    "overview": "A small light that only works one way round. It always needs a resistor to limit the current.",
+    "check": "Find the longer leg, which is the positive side. The rim is flat beside the negative leg.",
+    "reference": "5 mm indicator LED",
+    "specs": [
+      {
+        "name": "Forward voltage",
+        "value": "About 2 V for red, 3 V for blue or white"
+      },
+      {
+        "name": "Usual current",
+        "value": "5 to 20 mA"
+      },
+      {
+        "name": "Resistor",
+        "value": "220 to 330 Ω on a 5 V pin"
+      }
+    ],
+    "interfaces": [],
+    "pins": [
+      {
+        "name": "Long leg or Anode or +",
+        "role": "Positive side"
+      },
+      {
+        "name": "Short leg or Cathode or −",
+        "role": "Negative side, toward GND"
+      }
+    ],
+    "projects": [
+      "Fade a light up and down.",
+      "Build a traffic light with three colors."
+    ],
+    "related": [
+      "resistor",
+      "breadboard"
+    ],
+    "link": "https://learn.sparkfun.com/tutorials/light-emitting-diodes-leds",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "resistor",
+    "name": "Resistor",
+    "kind": "Basic part",
+    "maker": "Various",
+    "labels": [
+      "Fixed resistor"
+    ],
+    "markings": [],
+    "overview": "Limits how much current flows. A 220 Ω resistor protects an LED, and 10 kΩ is common for buttons and sensors.",
+    "check": "Read the colored bands from the end where they sit closest together. Red, red, brown means 220 Ω.",
+    "reference": "Through-hole resistor",
+    "specs": [
+      {
+        "name": "Common values",
+        "value": "220 Ω, 1 kΩ and 10 kΩ"
+      },
+      {
+        "name": "Power rating",
+        "value": "Usually ¼ W"
+      },
+      {
+        "name": "Direction",
+        "value": "Works either way round"
+      }
+    ],
+    "interfaces": [],
+    "pins": [
+      {
+        "name": "Either end or End 1",
+        "role": "Works either way round"
+      },
+      {
+        "name": "Other end or End 2",
+        "role": "Works either way round"
+      }
+    ],
+    "projects": [
+      "Protect an LED on an Arduino pin.",
+      "Lower a 5 V signal for a 3.3 V board with two resistors."
+    ],
+    "related": [
+      "led",
+      "breadboard"
+    ],
+    "link": "https://learn.sparkfun.com/tutorials/resistors",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "breadboard",
+    "name": "Breadboard",
+    "kind": "Basic part",
+    "maker": "Various",
+    "labels": [
+      "Solderless breadboard"
+    ],
+    "markings": [],
+    "overview": "Joins parts without soldering. The holes in each short row are connected to each other.",
+    "check": "Check whether the long power rails are split in the middle. Some boards need a wire to join the two halves.",
+    "reference": "Solderless breadboard",
+    "specs": [
+      {
+        "name": "Hole spacing",
+        "value": "2.54 mm"
+      },
+      {
+        "name": "Common sizes",
+        "value": "400 or 830 holes"
+      },
+      {
+        "name": "Current",
+        "value": "Up to about 1 A"
+      }
+    ],
+    "interfaces": [],
+    "projects": [
+      "Test a circuit before you solder it.",
+      "Share 5 V and GND between several sensors."
+    ],
+    "related": [
+      "jumper-wires",
+      "led"
+    ],
+    "link": "https://learn.sparkfun.com/tutorials/how-to-use-a-breadboard",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "jumper-wires",
+    "name": "Jumper wires",
+    "kind": "Basic part",
+    "maker": "Various",
+    "labels": [
+      "Jumper wire pack"
+    ],
+    "markings": [],
+    "overview": "Ready-made wires that push onto pins and into breadboards.",
+    "check": "Look at the ends. Modules with pins need female ends, and breadboards and the Arduino Uno need male ends.",
+    "reference": "Male and female jumper wires",
+    "specs": [
+      {
+        "name": "Types",
+        "value": "Male to male, male to female, female to female"
+      },
+      {
+        "name": "Usual length",
+        "value": "10 to 20 cm"
+      }
+    ],
+    "interfaces": [],
+    "projects": [
+      "Connect a sensor to an Arduino.",
+      "Keep red for power and black for ground, so mistakes are easy to spot."
+    ],
+    "related": [
+      "breadboard"
+    ],
+    "link": "https://learn.sparkfun.com/tutorials/working-with-wire",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "push-button",
+    "name": "Push button",
+    "kind": "Basic part",
+    "maker": "Various",
+    "labels": [
+      "Tactile button"
+    ],
+    "markings": [],
+    "overview": "Joins two wires while you hold it down.",
+    "check": "A four-legged button has two pairs that are always joined. Use two legs that sit diagonally opposite each other.",
+    "reference": "Tactile push button",
+    "specs": [
+      {
+        "name": "Type",
+        "value": "Momentary switch"
+      },
+      {
+        "name": "Legs",
+        "value": "2 or 4"
+      },
+      {
+        "name": "Pull-up",
+        "value": "Use INPUT_PULLUP or a 10 kΩ resistor"
+      }
+    ],
+    "interfaces": [],
+    "pins": [
+      {
+        "name": "Leg 1",
+        "role": "Goes to a digital pin"
+      },
+      {
+        "name": "Leg 2",
+        "role": "Goes to GND"
+      }
+    ],
+    "projects": [
+      "Make a doorbell.",
+      "Test how fast you react."
+    ],
+    "related": [
+      "led",
+      "piezo-buzzer"
+    ],
+    "link": "https://docs.arduino.cc/built-in-examples/digital/Button/",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "potentiometer",
+    "name": "Potentiometer",
+    "kind": "Basic part",
+    "maker": "Various",
+    "labels": [
+      "Rotary potentiometer"
+    ],
+    "markings": [],
+    "overview": "A knob that gives a voltage between zero and the supply, depending on where it points.",
+    "check": "Use the middle leg for the reading. Swap the outer legs if the knob works backward.",
+    "reference": "10 kΩ rotary potentiometer",
+    "specs": [
+      {
+        "name": "Common value",
+        "value": "10 kΩ"
+      },
+      {
+        "name": "Output",
+        "value": "Analog voltage"
+      },
+      {
+        "name": "Turn",
+        "value": "About 270°"
+      }
+    ],
+    "interfaces": [
+      "Analog output"
+    ],
+    "pins": [
+      {
+        "name": "VCC",
+        "role": "One outer leg. Power, 3.3 or 5 V to match your board"
+      },
+      {
+        "name": "GND",
+        "role": "The other outer leg"
+      },
+      {
+        "name": "Wiper",
+        "role": "Middle leg. Analog reading"
+      }
+    ],
+    "projects": [
+      "Dim a light with a knob.",
+      "Steer a servo by hand."
+    ],
+    "related": [
+      "servo",
+      "led"
+    ],
+    "link": "https://docs.arduino.cc/learn/electronics/potentiometer-basics/",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "dc-motor",
+    "name": "DC gear motor",
+    "kind": "Basic part",
+    "maker": "Various",
+    "labels": [
+      "TT motor"
+    ],
+    "markings": [],
+    "overview": "A motor with gears that turns a wheel. It needs far more current than a board pin can give, so it always needs a driver.",
+    "check": "Look for the voltage on the motor or its listing. The yellow robot motors usually take 3 to 6 V.",
+    "reference": "TT gear motor, 3 to 6 V",
+    "specs": [
+      {
+        "name": "Usual voltage",
+        "value": "3 to 6 V"
+      },
+      {
+        "name": "Current",
+        "value": "About 150 mA, and over 1 A when blocked"
+      },
+      {
+        "name": "Direction",
+        "value": "Swap the two wires to reverse it"
+      }
+    ],
+    "interfaces": [],
+    "pins": [
+      {
+        "name": "Lead 1 or +",
+        "role": "Goes to a driver output"
+      },
+      {
+        "name": "Lead 2 or −",
+        "role": "Goes to the driver's other output"
+      }
+    ],
+    "projects": [
+      "Drive a two-wheeled robot.",
+      "Spin a small fan through a driver."
+    ],
+    "related": [
+      "motor-driver",
+      "battery-pack"
+    ],
+    "link": "https://learn.adafruit.com/adafruit-arduino-lesson-13-dc-motors",
+    "datasheet": null,
+    "pinout": null
+  },
+  {
+    "id": "battery-pack",
+    "name": "Battery pack",
+    "kind": "Basic part",
+    "maker": "Various",
+    "labels": [
+      "Battery holder"
+    ],
+    "markings": [],
+    "overview": "Powers a project away from the computer. Motors usually need one of their own.",
+    "check": "Measure or add up the voltage before you connect it. Never join + and −, even for a moment.",
+    "reference": "Battery holder with a switch",
+    "specs": [
+      {
+        "name": "Four AA cells",
+        "value": "6 V"
+      },
+      {
+        "name": "Two 18650 cells",
+        "value": "7.4 V"
+      },
+      {
+        "name": "Ground",
+        "value": "Join it to the board's GND"
+      }
+    ],
+    "interfaces": [],
+    "pins": [
+      {
+        "name": "+",
+        "role": "Positive lead, usually red"
+      },
+      {
+        "name": "−",
+        "role": "Negative lead, usually black"
+      }
+    ],
+    "projects": [
+      "Take a robot off its USB cable.",
+      "Give servos their own supply."
+    ],
+    "related": [
+      "motor-driver",
+      "dc-motor"
+    ],
+    "link": "https://learn.sparkfun.com/tutorials/battery-technologies",
+    "datasheet": null,
+    "pinout": null
   }
 ]

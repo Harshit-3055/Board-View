@@ -85,7 +85,7 @@ struct PrintedCircuit {
         let zero = id.hasPrefix("rpi-zero")
         let pi = id.hasPrefix("rpi-")
         let jetson = id.hasPrefix("jetson")
-        let narrow = ["arduino-nano", "arduino-micro", "arduino-pro-mini", "stm32", "telosb"].contains(id)
+        let narrow = ["arduino-nano", "arduino-micro", "arduino-pro-mini", "stm32", "telosb", "pico"].contains(id)
         let large = ["arduino-mega-2560", "arduino-due"].contains(id)
         let small = ["ssd1306", "mpu6050", "dht11", "pir", "bme280"].contains(id)
         let wireless = ["esp32", "esp8266", "wemos"].contains(id)
@@ -99,7 +99,7 @@ struct PrintedCircuit {
         if large || narrow { pcb = 0x08639F }
         if small || id == "hc-sr04" { pcb = 0x174FAB }
         if id == "bme280" { pcb = 0x733F96 }
-        if pi || jetson || id == "telosb" { pcb = 0x24814A }
+        if pi || jetson || id == "telosb" || id == "pico" { pcb = 0x24814A }
         if wireless || id.contains("shield") { pcb = id == "wemos" ? 0x1366B0 : 0x252932 }
         rect(0, 2, w, h, 0x0C3432, 7)
         rect(0, 0, w, h, pcb, 7)
@@ -176,7 +176,7 @@ struct PrintedCircuit {
             }
             for y: CGFloat in [19, 75] { rect(7, y, 20, 16, silver); dot(17, y + 8, 6, dark) }
         } else if narrow {
-            let count = ["arduino-nano": 15, "arduino-micro": 17, "arduino-pro-mini": 12, "stm32": 20][id] ?? 19
+            let count = ["arduino-nano": 15, "arduino-micro": 17, "arduino-pro-mini": 12, "stm32": 20, "pico": 20][id] ?? 19
             header(18, 7, count, 150 / CGFloat(count - 1), holes: true)
             header(18, h - 7, count, 150 / CGFloat(count - 1), holes: true)
             if id != "arduino-pro-mini" { socket(-5, 21, 36, 34) }
@@ -185,7 +185,7 @@ struct PrintedCircuit {
             rect(127, 20, 17, 16, silver)
             dot(135, 28, 5, dark)
             let name = ["arduino-nano": "NANO", "arduino-micro": "MICRO", "arduino-pro-mini": "MINI",
-                        "stm32": "STM32", "telosb": "TelosB"][id] ?? "MCU"
+                        "stm32": "STM32", "telosb": "TelosB", "pico": "PICO"][id] ?? "MCU"
             rect(123, 42, 46, 15, pcb)
             printName(name, 126, 55, 10)
         } else if small {

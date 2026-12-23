@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 
 // Use the SwiftUI property wrapper directly so iOS 17 builds also work without a macro host.
@@ -19,13 +20,24 @@ private enum SectionTab: String, CaseIterable {
     }
 }
 
+/// Keeps the scanner for the life of the app without redrawing every tab each time it reads a frame.
+@MainActor
+private final class ScannerHolder: ObservableObject {
+    let scanner: Scanner
+    init(catalog: Catalog) { scanner = Scanner(catalog: catalog) }
+}
+
 struct ContentView: View {
     private let catalog: Catalog
-    @StateObject private var scanner: Scanner
+    @StateObject private var holder: ScannerHolder
     @StateObject private var saved = Bookmarks()
     @StateObject private var kit = Kit()
+    @StateObject private var history = History()
+    @StateObject private var testSet = TestSet()
     @StateObject private var workshop: Workshop
     @ViewState private var tab = SectionTab.scan
+    /// Tabs stay loaded once they've been opened, so searches, ideas and scroll positions aren't lost.
+    @ViewState private var opened: Set<SectionTab> = [.scan]
     @ViewState private var selected: Board?
     @ViewState private var guide = false
     @ViewState private var picking = false
@@ -33,9 +45,11 @@ struct ContentView: View {
 
     init(catalog: Catalog = .bundled()) {
         self.catalog = catalog
-        _scanner = StateObject(wrappedValue: Scanner(catalog: catalog))
+        _holder = StateObject(wrappedValue: ScannerHolder(catalog: catalog))
         _workshop = StateObject(wrappedValue: Workshop(catalog: catalog))
     }
+
+    private var scanner: Scanner { holder.scanner }
 
     private var scanActive: Bool {
         phase == .active && tab == .scan && selected == nil && !guide && !picking
@@ -43,17 +57,14 @@ struct ContentView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Group {
-                switch tab {
-                case .scan:
-                    ScanView(scanner: scanner, picking: $picking, catalog: catalog, open: { selected = $0 },
-                             showGuide: { guide = true }, browse: { tab = .catalog })
-                case .build:
-                    BuildView(catalog: catalog, open: { selected = $0 }, scan: { tab = .scan })
-                case .catalog, .saved:
-                    LibraryView(catalog: catalog, savedOnly: tab == .saved,
-                                open: { selected = $0 }, browse: { tab = .catalog })
-                        .id(tab)
+            ZStack {
+                ForEach(SectionTab.allCases, id: \.self) { item in
+                    if opened.contains(item) {
+                        content(item)
+                            .opacity(item == tab ? 1 : 0)
+                            .allowsHitTesting(item == tab)
+                            .accessibilityHidden(item != tab)
+                    }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -62,6 +73,11 @@ struct ContentView: View {
         .background(Theme.base.ignoresSafeArea())
         .foregroundStyle(.white)
         .onChange(of: scanActive, initial: true) { _, value in scanner.setActive(value) }
+        .onChange(of: workshop.draft) { _, draft in
+            guard draft != nil else { return }
+            selected = nil
+            show(.build)
+        }
         .sheet(item: $selected) { board in
             BoardDetails(board: board, catalog: catalog)
         }
@@ -81,19 +97,44 @@ struct ContentView: View {
         }
         .environmentObject(saved)
         .environmentObject(kit)
+        .environmentObject(history)
+        .environmentObject(testSet)
         .environmentObject(workshop)
+    }
+
+    @ViewBuilder private func content(_ item: SectionTab) -> some View {
+        switch item {
+        case .scan:
+            ScanView(scanner: scanner, picking: $picking, catalog: catalog, open: { selected = $0 },
+                     showGuide: { guide = true }, browse: { show(.catalog) })
+        case .build:
+            BuildView(catalog: catalog, isShown: tab == .build && selected == nil, open: { selected = $0 }, scan: { show(.scan) })
+        case .catalog, .saved:
+            LibraryView(catalog: catalog, savedOnly: item == .saved, open: { selected = $0 }, browse: { show(.catalog) })
+        }
+    }
+
+    private func show(_ item: SectionTab) {
+        // A hidden tab would otherwise keep the keyboard open.
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        opened.insert(item)
+        tab = item
     }
 
     private var tabBar: some View {
         HStack(spacing: 0) {
             ForEach(SectionTab.allCases, id: \.self) { item in
                 let active = item == tab
-                Button { tab = item } label: {
+                let hasNews = item == .build && !active && workshop.unopened != nil
+                Button { show(item) } label: {
                     VStack(spacing: 5) {
                         Image(systemName: item.symbol)
                             .symbolVariant(active && item != .scan ? .fill : .none)
                             .font(.system(size: 21, weight: active ? .semibold : .medium))
                             .frame(height: 24)
+                            .overlay(alignment: .topTrailing) {
+                                if hasNews { Circle().fill(Theme.mint).frame(width: 9, height: 9).offset(x: 7, y: -2) }
+                            }
                         Text(item.rawValue).font(.caption.weight(.semibold))
                     }
                     .foregroundStyle(active ? Theme.mint : Theme.muted)
@@ -103,6 +144,7 @@ struct ContentView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(active ? .isSelected : [])
+                .accessibilityValue(hasNews ? "New project ready" : "")
                 .accessibilityIdentifier("tab-\(item.rawValue)")
             }
         }

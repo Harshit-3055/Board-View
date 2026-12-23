@@ -12,6 +12,8 @@ struct Reading: Equatable {
     var evidence = Evidence.shape
     /// Another part scored almost as high in the same place.
     var contested = false
+    /// The box covers only the lettering, because no part was detected around it.
+    var isLettering = false
 
     /// A printed name, or a score near the model's best validation threshold of 0.72.
     var isSure: Bool { evidence == .print || (score >= 0.75 && !contested) }
@@ -82,7 +84,7 @@ extension Reading {
             let isModule = loose.contains { $0.board.carries?.contains(mark.board.id) == true }
             guard !isModule, !result.contains(where: { $0.evidence == .print && $0.board.id == mark.board.id }) else { continue }
             result.append(Reading(board: mark.board, rawLabel: mark.text, score: mark.score,
-                                  box: mark.box, evidence: .print))
+                                  box: mark.box, evidence: .print, isLettering: true))
         }
         return result
     }

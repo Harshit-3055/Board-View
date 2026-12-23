@@ -35,21 +35,28 @@ flowchart LR
 |---|---|
 | **Scan** | Identify parts with the camera or a photo |
 | **Build** | Keep track of your parts and find projects for them |
-| **Catalog** | Look up 63 boards, sensors and modules |
+| **Catalog** | Look up 72 boards, sensors, modules and basic parts |
 | **Saved** | Open your bookmarks |
 
 ## Features
 
 - **Live scanning.** A YOLO11s detector recognizes 61 kinds of boards, sensors, modules and motors.
 - **Reads the print too.** The app also reads the name on the part, which settles most look-alikes.
+- **Pin names over your board.** The app finds the board's edges and direction in a frozen picture, then labels every pin on it.
+- **Close-ups.** Zoom from 1× to 5×. iPhones with a macro lens switch to it for small parts.
 - **Photo scanning.** Pick a picture and get every part found in it.
+- **Recent scans.** The last 50 parts are listed, without their pictures.
 - **Honest results.** Strong matches say "Identified". Guesses say "Possible match" and ask you to check the board.
-- **Offline catalog.** 63 profiles with specs, project ideas and compatible parts. Search by name, processor or protocol.
-- **Connections and pinouts.** Pin names and roles for every module, seven official Arduino PDFs, and interactive Raspberry Pi and ESP32 header maps.
+- **Offline catalog.** 72 profiles with specs, project ideas and compatible parts. Search by name, processor or protocol.
+- **Connections and pinouts.** Pin names and roles for every module, seven official Arduino PDFs, and interactive Raspberry Pi, Pico and ESP32 header maps.
 - **My Parts.** Tap "I have this" after a scan, or pick parts from a list, to fill your workbench.
-- **Projects.** 12 built-in projects show what's ready to build and what's one part away. Each has a wiring map, steps you can tick off and starter code.
+- **Projects.** 18 built-in projects for Arduino, ESP32, Raspberry Pi and Pico show what's ready to build and what's one part away. Each has a wiring map, steps you can tick off and starter code.
 - **Plan any idea with Gemini.** Describe a project and get parts, wiring, steps and code. The app checks the wiring before you build.
-- **Private by design.** Frames and photos are never uploaded. Bookmarks, parts and projects stay on the iPhone. When you ask for a project idea, your words, your parts list and any project you want changed are sent to Google Gemini.
+- **Read aloud.** Steps and wires in large type, read out one at a time while your hands are busy.
+- **Why isn't it working?** Checks worked out on the phone from your wiring and code, and Gemini for a closer look.
+- **Try it without parts.** Copy a project into the free [Wokwi](https://wokwi.com) simulator.
+- **Questions about a part.** On iPhones with Apple Intelligence, Apple's on-device model answers from the part's catalog page. Nothing is sent anywhere.
+- **Private by design.** Frames and photos are never uploaded, and one is only kept if you answer "Is this right?". Bookmarks, parts and projects stay on the iPhone. When you ask Gemini for an idea or for help, your words, your parts list and the project you ask about are sent to Google.
 
 ## Getting started
 
@@ -96,6 +103,7 @@ flowchart TD
 - **The printed name wins.** Many boards look alike, so a name read from a part overrides what the detector thinks it looks like. A module's name, such as ESP8266 on a Wemos board, doesn't rename the board it sits on.
 - **Camera.** The detector runs on up to 8 frames per second. Text is read about twice a second until a name is found, trying a different direction each time.
 - **Photos.** The whole photo is used, with margins added to make it square. Text is read in all four directions. If nothing clear is found, the detector looks again at the middle.
+- **Fast start.** Preparing the model for the Neural Engine can take half a minute on a phone, so scanning starts on the CPU and switches when it's ready. In a check on 27 photos, both gave the same names, with scores within 0.02.
 - **No model.** If the model is removed, the app uses printed names only.
 
 | Setting | Value |
@@ -109,13 +117,27 @@ flowchart TD
 
 These are starting values, not measured on iPhone footage.
 
+### Pin names over the board
+
+```mermaid
+flowchart LR
+    A["Frozen picture"] --> B["Find the board's<br/>four corners"]
+    B --> C["Which way does<br/>the print run?"]
+    C --> D["Match the known<br/>pin positions"]
+    D --> E["Names on the picture"]
+```
+
+Apple Vision finds the board's outline, and the words printed on it show which way round it lies. Makers print the Nano's name in different directions, so there the app uses where the pin labels sit. If it isn't sure, it says so, and you can flip the names or drag the corners.
+
+It knows the Arduino Uno, Leonardo, Mega and Nano, the 38-pin ESP32-DevKitC, the Raspberry Pi Pico and every Raspberry Pi with 40 pins. It works best from straight above. Other versions of a board can have different pins, so compare each name with the print.
+
 ## How the Build tab works
 
 Every project uses one format: parts, wires, steps and code. Built-in projects come from [`Projects.json`](Board%20View/Resources/Projects.json) and work offline. Gemini fills in the same format for new ideas, so both kinds go through the same checker and look the same.
 
 ```mermaid
 flowchart TD
-    A["12 built-in projects"] --> C["Project<br/>parts, wires, steps, code"]
+    A["18 built-in projects"] --> C["Project<br/>parts, wires, steps, code"]
     B["Gemini's answer"] --> C
     C --> D["Wiring checker"]
     D --> E["Wiring map"]
@@ -142,7 +164,7 @@ flowchart TD
 4. The board artwork is drawn by code as well.
 
 <details>
-<summary><strong>The 12 built-in projects</strong></summary>
+<summary><strong>The 18 built-in projects</strong></summary>
 
 | Project | Level | Time | Main parts |
 |---|---|---|---|
@@ -158,8 +180,14 @@ flowchart TD
 | Clap switch | Beginner | 25 min | Arduino Uno, sound sensor, LED |
 | Digital spirit level | Intermediate | 45 min | Arduino Uno, MPU-6050, OLED |
 | Wi-Fi thermometer | Intermediate | 45 min | ESP32, DHT11 |
+| Door alarm | Beginner | 30 min | Raspberry Pi, reed switch, buzzer |
+| Weather logger | Intermediate | 40 min | Raspberry Pi, BME280 |
+| Traffic light | Beginner | 30 min | Raspberry Pi, 3 LEDs |
+| Reaction game | Beginner | 30 min | Raspberry Pi Pico, button, LED |
+| Dimmer knob | Beginner | 25 min | Raspberry Pi Pico, potentiometer, LED |
+| Heat alarm | Beginner | 30 min | Raspberry Pi Pico, DHT11, buzzer |
 
-Their wiring passes the checker and their code passes a syntax check. They haven't been compiled with the Arduino tools or built on real parts yet, so check each pin before you connect power.
+Their wiring and pin numbers pass the checker, and their code passes a syntax check. They haven't been compiled with the Arduino tools or built on real parts yet, so check each pin before you connect power.
 
 </details>
 
@@ -211,11 +239,12 @@ flowchart LR
     subgraph Phone["Stays on the iPhone"]
         A["Camera frames and photos"]
         B["Bookmarks, saved projects and progress"]
+        F["Recent scans and test photos"]
     end
-    subgraph Google["Sent to Google, only when you ask for a project"]
+    subgraph Google["Sent to Google, only when you ask for a project or for help"]
         C["The idea you type"]
         D["Your parts list"]
-        E["A project you want changed"]
+        E["A project you want changed or fixed"]
     end
 ```
 
@@ -233,7 +262,7 @@ Git ignores that file, so a fresh clone has no key and only opens the built-in p
 
 ## The wiring checker
 
-The checker uses fixed rules, not AI. It knows the Arduino Uno, Nano, Leonardo and Mega 2560, ESP32, ESP8266 NodeMCU and Wemos D1 mini. For any other controller, the app says the wiring wasn't checked.
+The checker uses fixed rules, not AI. It knows the Arduino Uno, Nano, Leonardo and Mega 2560, ESP32, ESP8266 NodeMCU, Wemos D1 mini, Raspberry Pi Pico and every Raspberry Pi with the 40-pin header. For any other controller, the app says the wiring wasn't checked.
 
 | It looks for | Example |
 |---|---|
@@ -243,11 +272,17 @@ The checker uses fixed rules, not AI. It knows the Arduino Uno, Nano, Leonardo a
 | Too little voltage | An HC-SR04 on 3.3 V |
 | Signals that can damage the board | A 5 V echo into an ESP32 |
 | Missing power or ground | A sensor with no GND wire |
+| Missing signals | A distance sensor with no Echo wire |
+| Bus wires on the wrong pins | A screen's SDA on D7 of an Uno |
+| Two parts at one address | Two screens at 0x3C |
+| LEDs without a resistor | An LED straight on D9 |
+| Code that uses other pins | The sensor is on D2, but the code reads D3 |
+| Analog pins that stop with Wi-Fi on | GPIO4 on an ESP32 |
 | Short circuits | VCC joined to GND |
 | The wrong kind of pin | An analog reading on a digital pin |
-| Motors without a driver | A stepper motor straight on board pins |
+| Motors and pumps without a driver | A motor straight on board pins |
 
-It can't find every mistake. Always compare each pin with the labels on your own parts.
+It reads the code for pin numbers but doesn't run it, and it can't find every mistake. Always compare each pin with the labels on your own parts.
 
 ## Accuracy
 
@@ -255,13 +290,28 @@ The model scores 0.953 mAP50 on its validation set. Its documentation calls that
 
 An informal check on 59 web photos, many without a supported part, gave a more realistic picture. The app gave 23 confident answers, of which 18 were right and 5 were wrong. Weaker guesses were marked "Possible match".
 
+### Measure it on your own parts
+
+1. Scan a part and answer **Is this right?** under the result. The photo is kept on the iPhone with the right name.
+2. Do this for every part you scan, right or wrong. Only answering when it's wrong makes the score look too low.
+3. Open **? → Test photos** to see the score, and share the photos to your Mac.
+4. Unzip the file and measure any model on the same photos:
+
+```sh
+Tools/check.sh --model "Board View/Resources/BoardDetector.mlpackage" --test-set "/path/to/Test photos"
+```
+
+It shows how often the right part is found, how often "Identified" is right, results at different scores and which parts get mixed up.
+
 ## Known limitations
 
 - **ESP32, NodeMCU and Wemos boards** are often taken for an Arduino Nano or Uno when no printed name is visible, for example from the back.
 - **Parts outside the 61 classes** can get a wrong name, sometimes with a high score.
 - **Weakest classes:** piezo buzzer, servo motor, TCRT5000, IR sensor, keypad and gas sensor. STM32 had only about 14 training photos.
 - **A match names a family, not a revision.** Confirm the printed name before wiring anything. Pin order varies between makers.
-- **BME280 and MPU-6050** are in the catalog, but the detector isn't trained on them. The app can still read their printed names.
+- **BME280, MPU-6050 and Raspberry Pi Pico** are in the catalog, but the detector isn't trained on them. The app can still read their printed names. A Pico without a readable name is often taken for a Raspberry Pi 3 A+.
+- **Basic parts,** such as LEDs and resistors, have to be added from the list. The scanner can't recognize them.
+- **Pin names** are off when the picture is taken at an angle, and don't fit ESP32 boards with 30 pins.
 
 ## Project structure
 
@@ -298,14 +348,14 @@ flowchart TD
 ```text
 Board View/
 ├── ContentView.swift    Tabs and navigation
-├── Scan/                Camera, detector, text reading, stabilizer and scan screen
-├── Build/               My Parts, projects, wiring checker and Gemini
-├── Library/             Catalog, search, bookmarks, details and pinouts
+├── Scan/                Camera, detector, text reading, pin names, history and test photos
+├── Build/               My Parts, projects, wiring checker, Gemini, help and simulator files
+├── Library/             Catalog, search, bookmarks, details, pinouts and part questions
 ├── Design/              Theme, logo and code-drawn board art
 └── Resources/           Core ML model, class names, catalog, projects and PDFs
 Tests/                   Logic checks
 docs/                    Pictures for this page
-Tools/                   Check script, photo checker, model converter and icon generator
+Tools/                   Check script, photo checker, accuracy test, model converter and icon generator
 ```
 
 ## Run the checks
@@ -328,7 +378,7 @@ xcodebuild -project "Board View.xcodeproj" -scheme "Board View" \
   CODE_SIGNING_ALLOWED=NO build
 ```
 
-The 232 logic checks cover recognition, the catalog, the wiring checker, the built-in projects and simulated Gemini replies. They run from the command line, because the Xcode project has no test target.
+The 461 logic checks cover recognition, pin positions, the catalog, the wiring checker, the built-in projects, saved files, simulator files and simulated Gemini replies. They run from the command line, because the Xcode project has no test target.
 
 <details>
 <summary><strong>What to test on an iPhone</strong></summary>
@@ -336,7 +386,9 @@ The 232 logic checks cover recognition, the catalog, the wiring checker, the bui
 - Compare the same centered photo in the app and the Mac photo checker.
 - Move a board near each edge of the preview, cover it, then remove it.
 - Try an empty desk, unrelated objects, two boards at once, low light and different revisions.
-- Check that small modules look sharp, and note how close you can hold them.
+- Check that small modules look sharp at 1×, 2× and 3×, and note how close you can hold them.
+- Open Pin names from straight above, at an angle and with the board upside down.
+- Note how long the first result takes after an install. Xcode's console shows when the detector is ready and when it switches to the Neural Engine.
 - Deny camera access, leave the Scan tab, send the app to the background and take a phone call.
 - Pause a result and resume it.
 - Note the time to a result, misses and wrong names.

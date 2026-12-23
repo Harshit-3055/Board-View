@@ -18,6 +18,60 @@ enum DetectorError: LocalizedError {
     }
 }
 
+/// Keeps loaded models for the camera and photos to share. Preparing one for the Neural Engine can take
+/// half a minute, so each is loaded once, even when two callers ask at the same time.
+private final class ModelStore: @unchecked Sendable {
+    static let shared = ModelStore()
+
+    struct Key: Hashable {
+        let url: URL
+        let units: Int
+    }
+    final class Entry: @unchecked Sendable {
+        let lock = NSLock()
+        var model: (MLModel, VNCoreMLModel)?
+    }
+    private let lock = NSLock()
+    private var entries = [Key: Entry]()
+    /// A model handles one picture at a time.
+    let running = NSLock()
+
+    private func entry(_ url: URL, _ units: MLComputeUnits) -> Entry {
+        lock.withLock {
+            let key = Key(url: url, units: units.rawValue)
+            if let known = entries[key] { return known }
+            let new = Entry()
+            entries[key] = new
+            return new
+        }
+    }
+
+    func model(at url: URL, _ units: MLComputeUnits) throws -> (MLModel, VNCoreMLModel) {
+        let entry = entry(url, units)
+        return try entry.lock.withLock {
+            if let model = entry.model { return model }
+            let config = MLModelConfiguration()
+            config.computeUnits = units
+            let model = try MLModel(contentsOf: url, configuration: config)
+            let loaded = (model, try VNCoreMLModel(for: model))
+            entry.model = loaded
+            return loaded
+        }
+    }
+
+    func release(_ url: URL, _ units: MLComputeUnits) {
+        lock.withLock { entries[Key(url: url, units: units.rawValue)] = nil }
+    }
+
+    /// Whether a model is ready, without waiting for one that's still loading.
+    func isReady(_ url: URL, _ units: MLComputeUnits) -> Bool {
+        let entry = entry(url, units)
+        guard entry.lock.try() else { return false }
+        defer { entry.lock.unlock() }
+        return entry.model != nil
+    }
+}
+
 /// One instance per serial analysis queue. All inference happens locally.
 /// The object detector finds parts by shape and Apple Vision reads the names printed on them.
 /// Without a bundled model, only the printed names are used.
@@ -28,14 +82,27 @@ final class Detector {
 
     private let catalog: Catalog
     private let allowed: Set<String>
-    private let shapes: VNCoreMLRequest?
+    private var shapes: VNCoreMLRequest?
+    private let modelURL: URL?
     private let reader: PrintReader
     private var filter = Stabilizer()
     private var names = NameTracker()
     private var latest = [Reading]()
 
-    init(catalog: Catalog, modelURL: URL? = Detector.modelURL) throws {
+    /// The CPU is ready almost at once and accurate, but slower for each picture. `.all` adds the Neural Engine.
+    static var fastestReady: MLComputeUnits {
+        guard let modelURL, ModelStore.shared.isReady(modelURL, .all) else { return .cpuOnly }
+        return .all
+    }
+
+    /// Load the model for the Neural Engine. This can take half a minute, so call it in the background.
+    static func prepareFastModel() throws {
+        if let modelURL { _ = try ModelStore.shared.model(at: modelURL, .all) }
+    }
+
+    init(catalog: Catalog, modelURL: URL? = Detector.modelURL, units: MLComputeUnits = .all) throws {
         self.catalog = catalog
+        self.modelURL = modelURL
         allowed = Set(catalog.labels)
         reader = PrintReader(catalog: catalog, usesShapes: modelURL != nil)
         guard let modelURL else {
@@ -44,9 +111,7 @@ final class Detector {
         }
         guard !allowed.isEmpty, allowed.count == catalog.labels.count,
               !allowed.contains("") else { throw DetectorError.labels }
-        let config = MLModelConfiguration()
-        config.computeUnits = .all
-        let model = try MLModel(contentsOf: modelURL, configuration: config)
+        let (model, vision) = try ModelStore.shared.model(at: modelURL, units)
         let description = model.modelDescription
         let outputs = description.outputDescriptionsByName
         guard outputs["confidence"] != nil, outputs["coordinates"] != nil else {
@@ -60,9 +125,20 @@ final class Detector {
                       $0.element == String($0.offset)
                   }) else { throw DetectorError.labels }
         }
-        let detection = VNCoreMLRequest(model: try VNCoreMLModel(for: model))
+        shapes = Self.request(vision)
+    }
+
+    private static func request(_ model: VNCoreMLModel) -> VNCoreMLRequest {
+        let detection = VNCoreMLRequest(model: model)
         detection.imageCropAndScaleOption = .scaleFill
-        shapes = detection
+        return detection
+    }
+
+    /// Switch to the Neural Engine once it's ready, keeping the current match.
+    func useFastModel() throws {
+        guard let modelURL else { return }
+        shapes = Self.request(try ModelStore.shared.model(at: modelURL, .all).1)
+        ModelStore.shared.release(modelURL, .cpuOnly)
     }
 
     func reset() {
@@ -167,7 +243,9 @@ final class Detector {
 
     private func parts(in image: CIImage) throws -> [Reading] {
         guard let shapes else { return [] }
-        try VNImageRequestHandler(ciImage: image, orientation: .up, options: [:]).perform([shapes])
+        try ModelStore.shared.running.withLock {
+            try VNImageRequestHandler(ciImage: image, orientation: .up, options: [:]).perform([shapes])
+        }
         let results = shapes.results ?? []
         if let features = results as? [VNCoreMLFeatureValueObservation], !features.isEmpty {
             return try decodedBoxes(features)

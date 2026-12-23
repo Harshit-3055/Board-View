@@ -19,16 +19,15 @@ struct HeaderDiagram: View {
                     VStack(spacing: 7) {
                         let rows = map.rows
                         ForEach(rows.indices, id: \.self) { i in
-                            let n = map == .raspberryPi ? i * 2 + 1 : i + 1
                             HStack(spacing: 9) {
-                                pin(rows[i].0, number: n, left: true)
-                                pin(rows[i].1, number: map == .raspberryPi ? n + 1 : n, left: false)
+                                pin(rows[i].0, number: map.number(i, left: true), left: true)
+                                pin(rows[i].1, number: map.number(i, left: false), left: false)
                             }
                         }
                     }
                     .padding(.vertical, 15).padding(.horizontal, 8)
                     .panel(radius: 18)
-                    Text(map == .raspberryPi ? "Pins 27 and 28 are reserved for add-on board identification." : "The pins marked Flash are reserved for internal memory.")
+                    Text(map.note)
                         .font(.footnote).foregroundStyle(Theme.muted)
                     if let url = URL(string: map.source) {
                         Link("Manufacturer reference ↗", destination: url)
@@ -42,7 +41,7 @@ struct HeaderDiagram: View {
     }
 
     private func pin(_ name: String, number: Int, left: Bool) -> some View {
-        let power = name == "5V" || name == "3.3V"
+        let power = name.hasPrefix("5V") || name == "3.3V" || name == "VSYS"
         let type = power ? "Power" : (name == "GND" ? "Ground" : "Signals")
         let color = power ? Color.orange : (name == "GND" ? Color.gray : Theme.mint)
         let circle = Text("\(number)").font(.system(.footnote, design: .monospaced).bold())

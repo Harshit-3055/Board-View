@@ -22,10 +22,28 @@ struct ScanGuide: View {
                     }
                     tip("camera", "Frame one part",
                         usesText ? "Keep the printed name upright and close. Move away from glare. The green outline shows the lettering that matched." : "Center the whole part on a plain background and hold steady. If the result is unclear, move closer or show the side with the printed name.")
+                    if !usesText {
+                        tip("plus.magnifyingglass", "Small parts", "Pinch or tap 1× to zoom in, so the part fills the frame.")
+                        tip("mappin.and.ellipse", "Pin names", "When a board is found, tap Pin names to see them over your own board. Hold the phone straight above it.")
+                    }
                     tip("photo.on.rectangle", "Scan a photo",
                         "Choose a sharp photo. If it shows several parts, each one is listed. Confirm the revision on the board before using a pinout.")
                     tip("lock", "On this device",
-                        "Frames and photos are analyzed locally. Board View doesn’t save them to your library or upload them. Your bookmarks, parts and projects stay on this iPhone. When you ask for a project idea in Build, your words and parts list are sent to Google Gemini.")
+                        "Frames and photos are analyzed locally and never uploaded. A photo is only kept if you answer “Is this right?”, and it stays on this iPhone. When you ask Gemini for an idea or for help with a project, your words, your parts list and that project are sent to Google.")
+                    NavigationLink { TestSetView(catalog: catalog) } label: {
+                        HStack(spacing: 15) {
+                            Image(systemName: "checkmark.seal").font(.title3.weight(.medium)).frame(width: 28).foregroundStyle(Theme.mint)
+                            VStack(alignment: .leading, spacing: 5) {
+                                Text("Test photos").font(.headline)
+                                Text("See how often the scanner is right on your own parts.").font(.subheadline).foregroundStyle(Theme.muted)
+                            }
+                            .multilineTextAlignment(.leading)
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(Theme.muted)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                     Divider()
                     tip("square.stack", "Sample scans",
                         hasCamera ? "Swipe through three labeled examples to explore the app. Tap Camera to return to live scanning." : "This device has no rear camera. Swipe through the labeled examples or choose a photo to run recognition.")

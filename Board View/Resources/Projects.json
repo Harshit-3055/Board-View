@@ -40,21 +40,21 @@
       },
       {
         "ref": "motorL",
-        "board": null,
+        "board": "dc-motor",
         "name": "Left gear motor",
         "quantity": 1,
         "note": "A robot car kit includes motors, wheels and a frame"
       },
       {
         "ref": "motorR",
-        "board": null,
+        "board": "dc-motor",
         "name": "Right gear motor",
         "quantity": 1,
         "note": null
       },
       {
         "ref": "battery",
-        "board": null,
+        "board": "battery-pack",
         "name": "Battery pack, 7 to 9 V",
         "quantity": 1,
         "note": "Such as two 18650 cells in a holder with a switch"
@@ -68,7 +68,7 @@
       },
       {
         "ref": "jumpers",
-        "board": null,
+        "board": "jumper-wires",
         "name": "Jumper wires",
         "quantity": 1,
         "note": "A mixed pack is plenty"
@@ -244,14 +244,14 @@
       },
       {
         "ref": "breadboard",
-        "board": null,
+        "board": "breadboard",
         "name": "Breadboard",
         "quantity": 1,
         "note": null
       },
       {
         "ref": "jumpers",
-        "board": null,
+        "board": "jumper-wires",
         "name": "Jumper wires",
         "quantity": 1,
         "note": "A mixed pack is plenty"
@@ -340,14 +340,14 @@
       },
       {
         "ref": "breadboard",
-        "board": null,
+        "board": "breadboard",
         "name": "Breadboard",
         "quantity": 1,
         "note": null
       },
       {
         "ref": "jumpers",
-        "board": null,
+        "board": "jumper-wires",
         "name": "Jumper wires",
         "quantity": 1,
         "note": "A mixed pack is plenty"
@@ -445,14 +445,14 @@
       },
       {
         "ref": "breadboard",
-        "board": null,
+        "board": "breadboard",
         "name": "Breadboard",
         "quantity": 1,
         "note": null
       },
       {
         "ref": "jumpers",
-        "board": null,
+        "board": "jumper-wires",
         "name": "Jumper wires",
         "quantity": 1,
         "note": "A mixed pack is plenty"
@@ -535,7 +535,7 @@
       },
       {
         "ref": "jumpers",
-        "board": null,
+        "board": "jumper-wires",
         "name": "Jumper wires",
         "quantity": 1,
         "note": "A mixed pack is plenty"
@@ -610,28 +610,28 @@
       },
       {
         "ref": "led",
-        "board": null,
+        "board": "led",
         "name": "LED",
         "quantity": 1,
         "note": null
       },
       {
         "ref": "resistor",
-        "board": null,
+        "board": "resistor",
         "name": "220 Ω resistor",
         "quantity": 1,
         "note": "Protects the LED"
       },
       {
         "ref": "breadboard",
-        "board": null,
+        "board": "breadboard",
         "name": "Breadboard",
         "quantity": 1,
         "note": null
       },
       {
         "ref": "jumpers",
-        "board": null,
+        "board": "jumper-wires",
         "name": "Jumper wires",
         "quantity": 1,
         "note": "A mixed pack is plenty"
@@ -727,7 +727,7 @@
       },
       {
         "ref": "jumpers",
-        "board": null,
+        "board": "jumper-wires",
         "name": "Jumper wires",
         "quantity": 1,
         "note": "A mixed pack is plenty"
@@ -843,7 +843,7 @@
       },
       {
         "ref": "jumpers",
-        "board": null,
+        "board": "jumper-wires",
         "name": "Jumper wires",
         "quantity": 1,
         "note": "A mixed pack is plenty"
@@ -945,7 +945,7 @@
       },
       {
         "ref": "jumpers",
-        "board": null,
+        "board": "jumper-wires",
         "name": "Jumper wires",
         "quantity": 1,
         "note": "A mixed pack is plenty"
@@ -1033,28 +1033,28 @@
       },
       {
         "ref": "led",
-        "board": null,
+        "board": "led",
         "name": "LED",
         "quantity": 1,
         "note": null
       },
       {
         "ref": "resistor",
-        "board": null,
+        "board": "resistor",
         "name": "220 Ω resistor",
         "quantity": 1,
         "note": "Protects the LED"
       },
       {
         "ref": "breadboard",
-        "board": null,
+        "board": "breadboard",
         "name": "Breadboard",
         "quantity": 1,
         "note": null
       },
       {
         "ref": "jumpers",
-        "board": null,
+        "board": "jumper-wires",
         "name": "Jumper wires",
         "quantity": 1,
         "note": "A mixed pack is plenty"
@@ -1143,14 +1143,14 @@
       },
       {
         "ref": "breadboard",
-        "board": null,
+        "board": "breadboard",
         "name": "Breadboard",
         "quantity": 1,
         "note": null
       },
       {
         "ref": "jumpers",
-        "board": null,
+        "board": "jumper-wires",
         "name": "Jumper wires",
         "quantity": 1,
         "note": "A mixed pack is plenty"
@@ -1244,14 +1244,14 @@
       },
       {
         "ref": "breadboard",
-        "board": null,
+        "board": "breadboard",
         "name": "Breadboard",
         "quantity": 1,
         "note": null
       },
       {
         "ref": "jumpers",
-        "board": null,
+        "board": "jumper-wires",
         "name": "Jumper wires",
         "quantity": 1,
         "note": "A mixed pack is plenty"
@@ -1288,6 +1288,618 @@
       "DHT sensor library by Adafruit"
     ],
     "code": "// Wi-Fi thermometer: ESP32 and DHT11.\n#include <WiFi.h>\n#include <WebServer.h>\n#include <DHT.h>\n\nconst char* NETWORK = \"your-wifi-name\";\nconst char* PASSWORD = \"your-wifi-password\";\n\nDHT dht(4, DHT11);\nWebServer server(80);\n\nvoid showPage() {\n  float temperature = dht.readTemperature();\n  float humidity = dht.readHumidity();\n  String page = \"<meta name='viewport' content='width=device-width'><meta http-equiv='refresh' content='5'>\";\n  page += \"<body style='font-family:sans-serif;text-align:center'><h1>\";\n  if (isnan(temperature) || isnan(humidity)) page += \"Check the sensor\";\n  else page += String(temperature, 1) + \" &deg;C</h1><h1>\" + String(humidity, 0) + \" % humidity\";\n  page += \"</h1></body>\";\n  server.send(200, \"text/html\", page);\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  dht.begin();\n  WiFi.begin(NETWORK, PASSWORD);\n  while (WiFi.status() != WL_CONNECTED) delay(300);\n  Serial.println(WiFi.localIP());\n  server.on(\"/\", showPage);\n  server.begin();\n}\n\nvoid loop() {\n  server.handleClient();\n}\n",
+    "idea": null
+  },
+  {
+    "id": "pi-door-alarm",
+    "title": "Door alarm",
+    "summary": "A Raspberry Pi that beeps while a door or window is open.",
+    "level": "Beginner",
+    "minutes": 30,
+    "controller": "board",
+    "alternatives": [
+      "rpi-5",
+      "rpi-3-b-plus",
+      "rpi-3-b",
+      "rpi-3-a-plus",
+      "rpi-2-b",
+      "rpi-1-b-plus",
+      "rpi-1-a-plus",
+      "rpi-zero-2-w",
+      "rpi-zero-wh",
+      "rpi-zero-w",
+      "rpi-zero"
+    ],
+    "parts": [
+      {
+        "ref": "board",
+        "board": "rpi-4-b",
+        "name": "Raspberry Pi",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "reed",
+        "board": "reed-switch",
+        "name": "Reed switch module",
+        "quantity": 1,
+        "note": "Comes with a small magnet, or use one from the fridge"
+      },
+      {
+        "ref": "buzzer",
+        "board": "piezo-buzzer",
+        "name": "Passive piezo buzzer",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "jumpers",
+        "board": "jumper-wires",
+        "name": "Jumper wires",
+        "quantity": 1,
+        "note": "Female ends fit the Raspberry Pi's pins"
+      }
+    ],
+    "wires": [
+      {
+        "part": "reed",
+        "pin": "VCC",
+        "to": "board",
+        "toPin": "3.3V"
+      },
+      {
+        "part": "reed",
+        "pin": "GND",
+        "to": "board",
+        "toPin": "GND"
+      },
+      {
+        "part": "reed",
+        "pin": "DO",
+        "to": "board",
+        "toPin": "GPIO17"
+      },
+      {
+        "part": "buzzer",
+        "pin": "+",
+        "to": "board",
+        "toPin": "GPIO27"
+      },
+      {
+        "part": "buzzer",
+        "pin": "-",
+        "to": "board",
+        "toPin": "GND"
+      }
+    ],
+    "steps": [
+      "Shut the Raspberry Pi down and unplug it before you connect anything.",
+      "Connect the wires from the Wiring list. GPIO numbers aren't the same as positions on the header, so check the pinout.",
+      "Start the Raspberry Pi, save the code as door.py and run it with: python3 door.py",
+      "Hold the magnet beside the glass tube. The terminal should say Closed. If it says Open, change CLOSED to 1.",
+      "Fix the module to the door frame and the magnet to the door, less than 1 cm apart when it's closed."
+    ],
+    "libraries": [],
+    "code": "# Door alarm: a reed switch module and a passive buzzer on a Raspberry Pi.\nfrom signal import pause\n\nfrom gpiozero import DigitalInputDevice, TonalBuzzer\n\ndoor = DigitalInputDevice(17)\nbuzzer = TonalBuzzer(27)\nCLOSED = 0  # some modules send 1 when the magnet is near\n\n\ndef update():\n    if door.value == CLOSED:\n        print(\"Closed\")\n        buzzer.stop()\n    else:\n        print(\"Open\")\n        buzzer.play(660)\n\n\ndoor.when_activated = update\ndoor.when_deactivated = update\nupdate()\npause()\n",
+    "idea": null
+  },
+  {
+    "id": "pi-weather-log",
+    "title": "Weather logger",
+    "summary": "Save temperature, humidity and pressure every minute to a file you can open as a spreadsheet.",
+    "level": "Intermediate",
+    "minutes": 40,
+    "controller": "board",
+    "alternatives": [
+      "rpi-5",
+      "rpi-3-b-plus",
+      "rpi-3-b",
+      "rpi-3-a-plus",
+      "rpi-2-b",
+      "rpi-1-b-plus",
+      "rpi-1-a-plus",
+      "rpi-zero-2-w",
+      "rpi-zero-wh",
+      "rpi-zero-w",
+      "rpi-zero"
+    ],
+    "parts": [
+      {
+        "ref": "board",
+        "board": "rpi-4-b",
+        "name": "Raspberry Pi",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "sensor",
+        "board": "bme280",
+        "name": "BME280 sensor",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "jumpers",
+        "board": "jumper-wires",
+        "name": "Jumper wires",
+        "quantity": 1,
+        "note": "Female ends fit the Raspberry Pi's pins"
+      }
+    ],
+    "wires": [
+      {
+        "part": "sensor",
+        "pin": "VIN",
+        "to": "board",
+        "toPin": "3.3V"
+      },
+      {
+        "part": "sensor",
+        "pin": "GND",
+        "to": "board",
+        "toPin": "GND"
+      },
+      {
+        "part": "sensor",
+        "pin": "SDA",
+        "to": "board",
+        "toPin": "GPIO2"
+      },
+      {
+        "part": "sensor",
+        "pin": "SCL",
+        "to": "board",
+        "toPin": "GPIO3"
+      }
+    ],
+    "steps": [
+      "Turn on I2C with sudo raspi-config, under Interface Options. Then shut down and unplug the Raspberry Pi.",
+      "Connect the sensor. Use 3.3 V, because some versions can't take 5 V.",
+      "Start the Raspberry Pi and run: i2cdetect -y 1. It should show 76 or 77. If it shows 77, change ADDRESS in the code.",
+      "Create a Python environment and install the two libraries with pip.",
+      "Save the code as weather.py and run it. A new line appears in weather.csv every minute."
+    ],
+    "libraries": [
+      "RPi.bme280",
+      "smbus2"
+    ],
+    "code": "# Weather logger: a BME280 sensor on a Raspberry Pi.\nimport csv\nimport time\nfrom datetime import datetime\n\nimport bme280\nimport smbus2\n\nADDRESS = 0x76  # 0x77 on some boards\n\nbus = smbus2.SMBus(1)\ncalibration = bme280.load_calibration_params(bus, ADDRESS)\n\nwith open(\"weather.csv\", \"a\", newline=\"\") as file:\n    log = csv.writer(file)\n    while True:\n        data = bme280.sample(bus, ADDRESS, calibration)\n        row = [\n            datetime.now().isoformat(timespec=\"seconds\"),\n            round(data.temperature, 1),\n            round(data.humidity, 1),\n            round(data.pressure, 1),\n        ]\n        log.writerow(row)\n        file.flush()\n        print(row)\n        time.sleep(60)\n",
+    "idea": null
+  },
+  {
+    "id": "pi-traffic-light",
+    "title": "Traffic light",
+    "summary": "Three LEDs that change like a real traffic light.",
+    "level": "Beginner",
+    "minutes": 30,
+    "controller": "board",
+    "alternatives": [
+      "rpi-5",
+      "rpi-3-b-plus",
+      "rpi-3-b",
+      "rpi-3-a-plus",
+      "rpi-2-b",
+      "rpi-1-b-plus",
+      "rpi-1-a-plus",
+      "rpi-zero-2-w",
+      "rpi-zero-wh",
+      "rpi-zero-w",
+      "rpi-zero"
+    ],
+    "parts": [
+      {
+        "ref": "board",
+        "board": "rpi-4-b",
+        "name": "Raspberry Pi",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "red",
+        "board": "led",
+        "name": "Red LED",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "yellow",
+        "board": "led",
+        "name": "Yellow LED",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "green",
+        "board": "led",
+        "name": "Green LED",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "r1",
+        "board": "resistor",
+        "name": "220 Ω resistor for red",
+        "quantity": 1,
+        "note": "Protects the LED"
+      },
+      {
+        "ref": "r2",
+        "board": "resistor",
+        "name": "220 Ω resistor for yellow",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "r3",
+        "board": "resistor",
+        "name": "220 Ω resistor for green",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "breadboard",
+        "board": "breadboard",
+        "name": "Breadboard",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "jumpers",
+        "board": "jumper-wires",
+        "name": "Jumper wires",
+        "quantity": 1,
+        "note": "Female ends fit the Raspberry Pi's pins"
+      }
+    ],
+    "wires": [
+      {
+        "part": "r1",
+        "pin": "Either end",
+        "to": "board",
+        "toPin": "GPIO17"
+      },
+      {
+        "part": "r1",
+        "pin": "Other end",
+        "to": "red",
+        "toPin": "Long leg"
+      },
+      {
+        "part": "red",
+        "pin": "Short leg",
+        "to": "board",
+        "toPin": "GND"
+      },
+      {
+        "part": "r2",
+        "pin": "Either end",
+        "to": "board",
+        "toPin": "GPIO27"
+      },
+      {
+        "part": "r2",
+        "pin": "Other end",
+        "to": "yellow",
+        "toPin": "Long leg"
+      },
+      {
+        "part": "yellow",
+        "pin": "Short leg",
+        "to": "board",
+        "toPin": "GND"
+      },
+      {
+        "part": "r3",
+        "pin": "Either end",
+        "to": "board",
+        "toPin": "GPIO22"
+      },
+      {
+        "part": "r3",
+        "pin": "Other end",
+        "to": "green",
+        "toPin": "Long leg"
+      },
+      {
+        "part": "green",
+        "pin": "Short leg",
+        "to": "board",
+        "toPin": "GND"
+      }
+    ],
+    "steps": [
+      "Shut the Raspberry Pi down and unplug it before you connect anything.",
+      "Put the LEDs and resistors on the breadboard. Each LED gets its own resistor on the long leg.",
+      "Connect the resistors to GPIO17, GPIO27 and GPIO22, and all three short legs to GND.",
+      "Start the Raspberry Pi, save the code as lights.py and run it with: python3 lights.py",
+      "Change the times to match a traffic light near you."
+    ],
+    "libraries": [],
+    "code": "# Traffic light: three LEDs on a Raspberry Pi.\nfrom time import sleep\n\nfrom gpiozero import LED\n\nred = LED(17)\nyellow = LED(27)\ngreen = LED(22)\n\nwhile True:\n    red.on()\n    sleep(5)\n    red.off()\n    green.on()\n    sleep(5)\n    green.off()\n    yellow.on()\n    sleep(2)\n    yellow.off()\n",
+    "idea": null
+  },
+  {
+    "id": "pico-reaction-game",
+    "title": "Reaction game",
+    "summary": "Press the button as soon as the light comes on and see your time.",
+    "level": "Beginner",
+    "minutes": 30,
+    "controller": "board",
+    "alternatives": null,
+    "parts": [
+      {
+        "ref": "board",
+        "board": "pico",
+        "name": "Raspberry Pi Pico",
+        "quantity": 1,
+        "note": "Pick one with the pins already soldered"
+      },
+      {
+        "ref": "button",
+        "board": "push-button",
+        "name": "Push button",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "led",
+        "board": "led",
+        "name": "LED",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "resistor",
+        "board": "resistor",
+        "name": "220 Ω resistor",
+        "quantity": 1,
+        "note": "Protects the LED"
+      },
+      {
+        "ref": "breadboard",
+        "board": "breadboard",
+        "name": "Breadboard",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "jumpers",
+        "board": "jumper-wires",
+        "name": "Jumper wires",
+        "quantity": 1,
+        "note": "A mixed pack is plenty"
+      }
+    ],
+    "wires": [
+      {
+        "part": "button",
+        "pin": "Leg 1",
+        "to": "board",
+        "toPin": "GP14"
+      },
+      {
+        "part": "button",
+        "pin": "Leg 2",
+        "to": "board",
+        "toPin": "GND"
+      },
+      {
+        "part": "resistor",
+        "pin": "Either end",
+        "to": "board",
+        "toPin": "GP15"
+      },
+      {
+        "part": "resistor",
+        "pin": "Other end",
+        "to": "led",
+        "toPin": "Long leg"
+      },
+      {
+        "part": "led",
+        "pin": "Short leg",
+        "to": "board",
+        "toPin": "GND"
+      }
+    ],
+    "steps": [
+      "Install MicroPython on the Pico with the Thonny editor.",
+      "Unplug the Pico. Put it on the breadboard with the USB port at one end.",
+      "Connect the button. Use two legs that sit diagonally opposite each other.",
+      "Put the resistor between GP15 and the LED's long leg. Connect the short leg to GND.",
+      "Plug the Pico in, run the code in Thonny and watch the messages at the bottom."
+    ],
+    "libraries": [],
+    "code": "# Reaction game: a button and an LED on a Raspberry Pi Pico.\nimport random\nimport time\n\nfrom machine import Pin\n\nlight = Pin(15, Pin.OUT)\nbutton = Pin(14, Pin.IN, Pin.PULL_UP)  # reads 0 while pressed\n\nwhile True:\n    light.off()\n    print(\"Wait for the light...\")\n    time.sleep_ms(random.randint(2000, 5000))\n    if button.value() == 0:\n        print(\"Too early!\")\n        time.sleep(1)\n        continue\n    light.on()\n    start = time.ticks_ms()\n    while button.value() == 1:\n        pass\n    print(\"Your time:\", time.ticks_diff(time.ticks_ms(), start), \"ms\")\n    light.off()\n    time.sleep(2)\n",
+    "idea": null
+  },
+  {
+    "id": "pico-dimmer",
+    "title": "Dimmer knob",
+    "summary": "Turn a knob to set how bright an LED is.",
+    "level": "Beginner",
+    "minutes": 25,
+    "controller": "board",
+    "alternatives": null,
+    "parts": [
+      {
+        "ref": "board",
+        "board": "pico",
+        "name": "Raspberry Pi Pico",
+        "quantity": 1,
+        "note": "Pick one with the pins already soldered"
+      },
+      {
+        "ref": "knob",
+        "board": "potentiometer",
+        "name": "Potentiometer",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "led",
+        "board": "led",
+        "name": "LED",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "resistor",
+        "board": "resistor",
+        "name": "220 Ω resistor",
+        "quantity": 1,
+        "note": "Protects the LED"
+      },
+      {
+        "ref": "breadboard",
+        "board": "breadboard",
+        "name": "Breadboard",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "jumpers",
+        "board": "jumper-wires",
+        "name": "Jumper wires",
+        "quantity": 1,
+        "note": "A mixed pack is plenty"
+      }
+    ],
+    "wires": [
+      {
+        "part": "knob",
+        "pin": "VCC",
+        "to": "board",
+        "toPin": "3.3V"
+      },
+      {
+        "part": "knob",
+        "pin": "GND",
+        "to": "board",
+        "toPin": "GND"
+      },
+      {
+        "part": "knob",
+        "pin": "Wiper",
+        "to": "board",
+        "toPin": "GP26"
+      },
+      {
+        "part": "resistor",
+        "pin": "Either end",
+        "to": "board",
+        "toPin": "GP15"
+      },
+      {
+        "part": "resistor",
+        "pin": "Other end",
+        "to": "led",
+        "toPin": "Long leg"
+      },
+      {
+        "part": "led",
+        "pin": "Short leg",
+        "to": "board",
+        "toPin": "GND"
+      }
+    ],
+    "steps": [
+      "Install MicroPython on the Pico with the Thonny editor, then unplug it.",
+      "Connect the knob's outer legs to 3.3 V and GND, and its middle leg to GP26.",
+      "Put the resistor between GP15 and the LED's long leg. Connect the short leg to GND.",
+      "Plug the Pico in and run the code in Thonny.",
+      "If the knob works backward, unplug the Pico and swap the two outer legs."
+    ],
+    "libraries": [],
+    "code": "# Dimmer: a potentiometer and an LED on a Raspberry Pi Pico.\nimport time\n\nfrom machine import ADC, PWM, Pin\n\nknob = ADC(Pin(26))\nlight = PWM(Pin(15))\nlight.freq(1000)\n\nwhile True:\n    light.duty_u16(knob.read_u16())\n    time.sleep_ms(20)\n",
+    "idea": null
+  },
+  {
+    "id": "pico-heat-alarm",
+    "title": "Heat alarm",
+    "summary": "Beeps when a room, cupboard or greenhouse gets too warm.",
+    "level": "Beginner",
+    "minutes": 30,
+    "controller": "board",
+    "alternatives": null,
+    "parts": [
+      {
+        "ref": "board",
+        "board": "pico",
+        "name": "Raspberry Pi Pico",
+        "quantity": 1,
+        "note": "Pick one with the pins already soldered"
+      },
+      {
+        "ref": "sensor",
+        "board": "dht11",
+        "name": "DHT11 sensor module",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "buzzer",
+        "board": "piezo-buzzer",
+        "name": "Passive piezo buzzer",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "breadboard",
+        "board": "breadboard",
+        "name": "Breadboard",
+        "quantity": 1,
+        "note": null
+      },
+      {
+        "ref": "jumpers",
+        "board": "jumper-wires",
+        "name": "Jumper wires",
+        "quantity": 1,
+        "note": "A mixed pack is plenty"
+      }
+    ],
+    "wires": [
+      {
+        "part": "sensor",
+        "pin": "VCC",
+        "to": "board",
+        "toPin": "3.3V"
+      },
+      {
+        "part": "sensor",
+        "pin": "GND",
+        "to": "board",
+        "toPin": "GND"
+      },
+      {
+        "part": "sensor",
+        "pin": "DATA",
+        "to": "board",
+        "toPin": "GP15"
+      },
+      {
+        "part": "buzzer",
+        "pin": "+",
+        "to": "board",
+        "toPin": "GP16"
+      },
+      {
+        "part": "buzzer",
+        "pin": "-",
+        "to": "board",
+        "toPin": "GND"
+      }
+    ],
+    "steps": [
+      "Install MicroPython on the Pico with the Thonny editor, then unplug it.",
+      "Connect the sensor to 3.3 V, because the Pico's pins can't take 5 V.",
+      "Connect the buzzer to GP16 and GND.",
+      "Plug the Pico in and run the code in Thonny. The temperature appears every two seconds.",
+      "Set LIMIT just above the room's temperature, then warm the sensor in your hands to test it."
+    ],
+    "libraries": [],
+    "code": "# Heat alarm: a DHT11 and a passive buzzer on a Raspberry Pi Pico.\nimport time\n\nimport dht\nfrom machine import PWM, Pin\n\nLIMIT = 30  # degrees Celsius\n\nsensor = dht.DHT11(Pin(15))\nbuzzer = PWM(Pin(16))\nbuzzer.freq(880)\nbuzzer.duty_u16(0)\n\nwhile True:\n    try:\n        sensor.measure()\n        temperature = sensor.temperature()\n        print(temperature, \"C\")\n        buzzer.duty_u16(32768 if temperature >= LIMIT else 0)\n    except OSError:\n        print(\"Check the sensor\")\n    time.sleep(2)\n",
     "idea": null
   }
 ]

@@ -34,6 +34,12 @@ struct Board: Identifiable, Equatable, Decodable {
     let datasheet: URL?
     let pinout: String?
 
+    /// Small parts sold in packs. Owning some is enough for any project.
+    static let packs: Set = ["led", "resistor", "jumper-wires"]
+    static let basicKind = "Basic part"
+    /// What almost every project needs.
+    static let basics = ["breadboard", "jumper-wires", "led", "resistor"]
+
     static func key(_ raw: String) -> String {
         raw.lowercased().filter { $0.isLetter || $0.isNumber || $0 == "+" }
     }
@@ -112,7 +118,8 @@ struct Catalog {
     /// Match a whole printed line to a reviewed name, never a fuzzy catalog search.
     func readMark(_ line: String) -> Board? {
         if let board = printed[Board.printKey(line)] { return board }
-        let base = line.replacingOccurrences(of: #"\s*rev\.?\s*[0-9.]+\s*$"#, with: "",
+        // Leave off a revision, as in "Rev 1.1", or a year, as in "©2020".
+        let base = line.replacingOccurrences(of: #"\s*(?:rev\.?\s*[0-9.]+|(?:©|\(c\))\s*20[0-9]{2})\s*$"#, with: "",
                                              options: [.regularExpression, .caseInsensitive])
         return base == line ? nil : printed[Board.printKey(base)]
     }

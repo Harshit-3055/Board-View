@@ -34,6 +34,17 @@ enum GeminiError: LocalizedError, Equatable {
     }
 }
 
+/// Things to try when a project doesn't work, the most likely first.
+struct Diagnosis: Codable, Equatable {
+    struct Check: Codable, Equatable {
+        let title: String
+        let action: String
+        let result: String
+    }
+    let summary: String
+    let checks: [Check]
+}
+
 /// Turns an idea into a project with the Gemini API.
 struct Gemini: Sendable {
     let key: String
@@ -66,11 +77,15 @@ struct Gemini: Sendable {
     }
 
     private func ask(_ prompt: String, kit: [String: Int], idea: String) async throws -> Project {
+        try await firstAnswer { try Self.project(from: await fetch(request(prompt, kit: kit, model: $0)), idea: idea, catalog: catalog) }
+    }
+
+    /// Try each model until one answers.
+    private func firstAnswer<Value>(_ attempt: (String) async throws -> Value) async throws -> Value {
         var last: Error = GeminiError.busy
         for model in Self.models {
             do {
-                let data = try await fetch(request(prompt, kit: kit, model: model))
-                return try Self.project(from: data, idea: idea, catalog: catalog)
+                return try await attempt(model)
             } catch let error as GeminiError where [.limit, .busy].contains(error) {
                 last = error
             }
@@ -95,7 +110,31 @@ struct Gemini: Sendable {
         }
     }
 
+    /// Work out why a finished project doesn't behave, using its wiring and code.
+    func diagnose(_ problem: String, project: Project, unticked: [String]) async throws -> Diagnosis {
+        let issues = WiringCheck(project, catalog: catalog).issues.map { "- \($0.text)" }
+        let prompt = """
+        What the person sees: \(problem)
+
+        The project:
+        \(Self.text(of: project) ?? project.title)
+
+        Wires they haven't ticked as connected: \(unticked.isEmpty ? "none" : unticked.joined(separator: ", "))
+        What the app's wiring checker found: \(issues.isEmpty ? "nothing" : "\n" + issues.joined(separator: "\n"))
+        """
+        return try await firstAnswer { model in
+            let data = try await fetch(request(prompt, instructions: Self.helper, schema: Self.diagnosisSchema, model: model))
+            guard let answer = try? JSONDecoder().decode(Diagnosis.self, from: Self.answer(in: data)),
+                  !answer.checks.isEmpty else { throw GeminiError.unreadable }
+            return answer
+        }
+    }
+
     func request(_ prompt: String, kit: [String: Int], model: String) throws -> URLRequest {
+        try request(prompt, instructions: instructions(kit: kit), schema: Self.schema(catalog), model: model)
+    }
+
+    private func request(_ prompt: String, instructions: String, schema: [String: Any], model: String) throws -> URLRequest {
         var request = URLRequest(url: URL(string: Self.host + "interactions")!, timeoutInterval: 90)
         request.httpMethod = "POST"
         request.setValue(key, forHTTPHeaderField: "x-goog-api-key")
@@ -104,21 +143,25 @@ struct Gemini: Sendable {
         request.httpBody = try JSONSerialization.data(withJSONObject: [
             "model": model,
             "store": false,
-            "system_instruction": instructions(kit: kit),
+            "system_instruction": instructions,
             "input": prompt,
             "generation_config": ["thinking_level": "medium"],
-            "response_format": ["type": "text", "mime_type": "application/json", "schema": Self.schema(catalog)]
+            "response_format": ["type": "text", "mime_type": "application/json", "schema": schema]
         ] as [String: Any])
         return request
     }
 
     private func instructions(kit: [String: Int]) -> String {
-        let modules = catalog.boards.filter { Controller.find($0.id) == nil && $0.pins != nil }.map { board in
-            "\(board.id): \(board.name). Pins: \((board.pins ?? []).map(\.name).joined(separator: "; "))"
+        let modules = catalog.boards.filter { Controller.find($0.id) == nil && ($0.pins != nil || $0.kind == Board.basicKind) }.map { board in
+            "\(board.id): \(board.name)." + (board.pins.map { " Pins: " + $0.map(\.name).joined(separator: "; ") } ?? "")
         }
-        let controllers = Controller.ids.compactMap { id in Controller.find(id).map { board in
+        // Every Raspberry Pi has the same pins, so describe them once.
+        let controllers = Controller.ids.filter { !Controller.raspberryPis.dropFirst().contains($0) }.compactMap { id in Controller.find(id).map { board in
             let pins = board.digital.union(board.analog).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
-            return "\(id): \(board.name), \(board.logic) V signals. Pins: \(pins.joined(separator: " ")) 5V 3.3V GND VIN. I2C: SDA=\(board.sda), SCL=\(board.scl)"
+            let ids = Controller.raspberryPis.contains(id) ? Controller.raspberryPis.joined(separator: " or ") : id
+            return "\(ids): \(board.name), \(board.logic) V signals, \(board.language.rawValue). Pins: \(pins.joined(separator: " ")) 5V 3.3V GND\(board.pin("VIN") == nil ? "" : " VIN"). "
+                + "Analog: \(board.analog.isEmpty ? "none" : board.analog.sorted { $0.localizedStandardCompare($1) == .orderedAscending }.joined(separator: " ")). "
+                + "I2C: SDA=\(board.sda), SCL=\(board.scl). SPI: SCK=\(board.sck), MOSI=\(board.mosi), MISO=\(board.miso)"
         } }
         let owned = kit.sorted { $0.key < $1.key }.compactMap { id, count in catalog[id].map { "\(count) x \($0.id)" } }
         return """
@@ -127,12 +170,15 @@ struct Gemini: Sendable {
         Rules
         - Use exactly one controller from the list below. Prefer one the person owns, and prefer parts they own when they suit the idea.
         - Give each part a short, unique, lowercase ref. If a project needs two of the same module, list them as two parts with different refs.
-        - Set catalog_id to an id from the lists. Use "none" for anything else, such as LEDs, resistors, batteries, motors, frames and jumper wires.
-        - List every wire, including power and ground for every module. Use pin names exactly as listed. Never put two signals on one controller pin, except shared I2C and SPI lines.
+        - Set catalog_id to an id from the lists. Use "none" for anything else, such as a robot frame or a box.
+        - List every wire, including power and ground for every module, and every signal a module needs. Use pin names exactly as listed. Never put two signals on one controller pin, except shared I2C and SPI lines.
         - Respect voltages. Never connect 5 V to a 3.3 V part, and never send a 5 V signal into a 3.3 V controller. Drive motors and pumps through a driver or relay with their own supply.
+        - Give every LED its own resistor part, wired between the LED and the pin. To lower a 5 V signal for a 3.3 V controller, list two resistors as parts and wire the signal through them.
+        - Two modules on one I2C bus need different addresses. Set both addresses in the code and explain the change in a step.
+        - On the ESP32, read analog signals on GPIO32 to GPIO39 when the code uses Wi-Fi.
         - Stay with safe, low-voltage projects. Never include mains wiring, weapons or anything meant to harm, track or spy on people.
         - Write 4 to 8 short steps in plain English. Say where power must be off.
-        - Write complete Arduino code that matches the wiring, with brief comments. List only the libraries it uses.
+        - Write complete code that matches the wiring, with brief comments. Name each pin in the code by the number in the wire list. Use Arduino C++ for Arduino, ESP32 and ESP8266 boards, Python 3 with gpiozero for a Raspberry Pi, and MicroPython for a Raspberry Pi Pico. List only the libraries it uses.
         - If the message isn't an electronics idea, or it breaks a rule, set can_build to false and explain briefly in reason. Leave the other fields empty.
 
         Controllers
@@ -143,6 +189,26 @@ struct Gemini: Sendable {
 
         Parts the person owns: \(owned.isEmpty ? "none listed" : owned.joined(separator: ", "))
         """
+    }
+
+    private static let helper = """
+        You help students find out why a small electronics project doesn't work. Reply only with JSON that matches the schema.
+
+        Rules
+        - Give 2 to 5 checks, the most likely cause first. Base each one on this project's wires, code and parts.
+        - Each check is one thing the person can do in a minute, in plain English. Name the exact pin, wire or line of code.
+        - In result, say what they'll see if that was the cause.
+        - Say when power must be off. Never suggest mains wiring or bypassing a safety part.
+        - If the message isn't about this project, return one check that asks what the project does wrong.
+        """
+
+    private static var diagnosisSchema: [String: Any] {
+        let text = ["type": "string"]
+        let fields = ["title": text, "action": text, "result": text]
+        return ["type": "object", "required": ["summary", "checks"], "properties": [
+            "summary": ["type": "string", "description": "One sentence with the most likely cause"],
+            "checks": ["type": "array", "items": ["type": "object", "properties": fields, "required": ["action", "result", "title"]] as [String: Any]]
+        ] as [String: Any]]
     }
 
     private static func schema(_ catalog: Catalog) -> [String: Any] {
@@ -200,13 +266,17 @@ struct Gemini: Sendable {
         let steps: [Step]?
     }
 
-    static func project(from data: Data, idea: String, catalog: Catalog) throws -> Project {
+    private static func answer(in data: Data) throws -> Data {
         guard let reply = try? JSONDecoder().decode(Reply.self, from: data), reply.status == "completed" else {
             throw GeminiError.unreadable
         }
         let text = (reply.steps ?? []).filter { $0.type == "model_output" }.flatMap { $0.content ?? [] }
             .compactMap(\.text).joined()
-        guard let answer = try? JSONDecoder().decode(Answer.self, from: Data(text.utf8)) else { throw GeminiError.unreadable }
+        return Data(text.utf8)
+    }
+
+    static func project(from data: Data, idea: String, catalog: Catalog) throws -> Project {
+        guard let answer = try? JSONDecoder().decode(Answer.self, from: answer(in: data)) else { throw GeminiError.unreadable }
         guard answer.can_build else {
             throw GeminiError.declined(answer.reason.isEmpty ? "That doesn't look like something to build. Try describing a gadget or robot." : answer.reason)
         }
@@ -222,7 +292,7 @@ struct Gemini: Sendable {
                        level: Project.Level(rawValue: answer.level) ?? .intermediate, minutes: min(max(answer.minutes, 5), 2000),
                        controller: answer.controller, alternatives: nil, parts: parts,
                        wires: answer.wires.map { .init(part: $0.part, pin: $0.pin, to: $0.to, toPin: $0.to_pin) },
-                       steps: answer.steps, libraries: answer.libraries, code: answer.code, idea: idea)
+                       steps: answer.steps, libraries: answer.libraries, code: answer.code, idea: idea).recognizingBasics()
     }
 
     private static func text(of project: Project) -> String? {

@@ -316,6 +316,68 @@ extension PrintedCircuit {
             rect(100, 42, 18, 36, 0x2F6FD0, 3)
             dot(64, 36, 13, 0xB9C0C5); dot(64, 36, 8, gold); rect(58, 34.5, 12, 3, 0x9B6E24)
             printName("28BYJ-48", 38, 78, 12, 0x333E47)
+        case "led":
+            begin(84, 150)
+            rect(33, 78, 4, 70, silver, 1); rect(47, 78, 4, 54, silver, 1)
+            rect(16, 66, 52, 12, 0xA8201C, 3)
+            rect(20, 8, 44, 64, 0xE0332C, 22); rect(20, 40, 44, 32, 0xE0332C, 0)
+            rect(27, 18, 7, 34, 0xF9A29B, 3.5)
+            rect(35, 50, 5, 18, 0x8F1B17, 1); rect(44, 44, 7, 24, 0x8F1B17, 1)
+        case "resistor":
+            begin(176, 56)
+            line([(2, 28), (174, 28)], silver, 4)
+            rect(42, 12, 92, 32, 0xD9BE8C, 12)
+            rect(38, 9, 22, 38, 0xD9BE8C, 10); rect(116, 9, 22, 38, 0xD9BE8C, 10)
+            for (x, shade) in [(CGFloat(46), 0xC43C38), (66, 0xC43C38), (80, 0x7A4A20)] { rect(x, x == 46 ? 9 : 12, 8, x == 46 ? 38 : 32, shade, 0) }
+            rect(121, 9, 8, 38, 0xD4AF37, 0)
+        case "breadboard":
+            begin(176, 112)
+            rect(0, 0, 176, 112, 0xF2F0EA, 5)
+            for (y, shade) in [(CGFloat(6), 0xD23B35), (22, 0x2F6FD0), (88, 0xD23B35), (104, 0x2F6FD0)] { rect(8, y, 160, 1.8, shade, 0) }
+            for y: CGFloat in [11, 17, 93, 99] { for i in 0..<25 where i % 6 != 5 { rect(11 + CGFloat(i) * 6.3, y, 2.8, 2.8, 0x4A4F53, 0.5) } }
+            for i in 0..<26 { for y: CGFloat in [30, 36, 42, 48, 63, 69, 75, 81] { rect(8.5 + CGFloat(i) * 6.3, y - 1, 2.8, 2.8, 0x4A4F53, 0.5) } }
+            rect(4, 54, 168, 5, 0xD3D0C6, 1)
+        case "jumper-wires":
+            begin(172, 104)
+            for (i, shade) in [0xD23B35, amber, 0xF3D34A, 0x3FAE5B, 0x2F6FD0, 0x8A56C9].enumerated() {
+                let y = 12 + CGFloat(i) * 16
+                line([(26, y), (60, y + (i % 2 == 0 ? 7 : -5)), (112, y + (i % 2 == 0 ? -6 : 6)), (146, y)], shade, 5)
+                rect(8, y - 5, 24, 10, dark, 2); rect(140, y - 5, 24, 10, dark, 2)
+                rect(-2, y - 1.4, 11, 2.8, silver, 0); rect(163, y - 1.4, 11, 2.8, silver, 0)
+            }
+        case "push-button":
+            begin(108, 108, dx: 10)
+            for y: CGFloat in [22, 80] { rect(-9, y - 3, 14, 6, silver, 1); rect(103, y - 3, 14, 6, silver, 1) }
+            rect(2, 2, 104, 104, 0x24282D, 7); rect(9, 9, 90, 90, 0xB9C0C5, 4)
+            for x: CGFloat in [18, 90] { for y: CGFloat in [18, 90] { dot(x, y, 4, 0x24282D) } }
+            dot(54, 56, 29, 0x15181B); dot(54, 53, 28, 0xD23B35); dot(47, 45, 9, 0xEC7A70)
+        case "potentiometer":
+            begin(112, 138)
+            for x: CGFloat in [32, 56, 80] { rect(x - 2.5, 100, 5, 36, silver, 1) }
+            dot(56, 60, 50, 0x2F6FD0); dot(56, 58, 50, 0x3E84EC)
+            dot(56, 58, 33, 0xB9C0C5); dot(56, 58, 29, silver)
+            for i in 0..<20 {
+                let angle = CGFloat(i) / 20 * 2 * .pi
+                line([(56 + cos(angle) * 24, 58 + sin(angle) * 24), (56 + cos(angle) * 29, 58 + sin(angle) * 29)], 0x6A737C, 1.6)
+            }
+            rect(53.5, 32, 5, 24, 0x3C424A, 1)
+        case "dc-motor":
+            begin(182, 88, dx: 6)
+            wires([0xD23B35, 0x24282D], from: 150, 40, length: 34)
+            rect(2, 16, 96, 56, 0xF2C230, 6); rect(2, 16, 96, 9, 0xF9DB74, 5)
+            rect(-7, 37, 16, 14, white, 2)
+            for (x, y) in [(CGFloat(24), CGFloat(27)), (24, 61), (84, 27), (84, 61)] { dot(x, y, 4, 0xB98F16) }
+            rect(96, 24, 56, 40, 0xA7B1B8, 5); rect(96, 24, 56, 10, silver, 4)
+            rect(146, 32, 9, 24, dark, 2)
+        case "battery-pack":
+            begin(178, 104, dx: 2)
+            wires([0xD23B35, 0x24282D], from: 142, 44, length: 36)
+            rect(0, 4, 144, 96, 0x1D2126, 6)
+            for y: CGFloat in [12, 55] {
+                rect(10, y, 116, 37, 0x2B8A57, 9); rect(10, y + 5, 116, 7, 0x57B784, 3)
+                rect(102, y, 24, 37, copper, 6); rect(126, y + 12, 7, 13, silver, 2)
+                printName("+", 106, y + 27, 22, white)
+            }
         default:
             return false
         }

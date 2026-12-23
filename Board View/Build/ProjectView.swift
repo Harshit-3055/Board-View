@@ -12,8 +12,15 @@ struct ProjectView: View {
     @ViewState private var change = ""
     @ViewState private var copied = false
     @ViewState private var confirmingDelete = false
+    @ViewState private var reading: Page?
+    @ViewState private var isStuck = false
+    @ViewState private var isSimulating = false
+    @ViewState private var codeFile: URL?
 
-    private enum Page: String, CaseIterable { case parts = "Parts", wiring = "Wiring", steps = "Steps", code = "Code" }
+    private enum Page: String, CaseIterable, Identifiable {
+        var id: String { rawValue }
+        case parts = "Parts", wiring = "Wiring", steps = "Steps", code = "Code"
+    }
 
     init(project: Project, catalog: Catalog) {
         _project = ViewState(initialValue: project)
@@ -43,6 +50,7 @@ struct ProjectView: View {
                     case .steps: steps
                     case .code: code
                     }
+                    stuck
                     if workshop.hasKey { changes }
                 }
                 .padding(.horizontal, 18).padding(.top, 6).padding(.bottom, 36)
@@ -68,6 +76,17 @@ struct ProjectView: View {
         }
         .tint(Theme.mint)
         .presentationDragIndicator(.visible)
+        .fullScreenCover(item: $reading) { page in
+            ReadAloudView(project: project, instructions: page == .wiring ? project.wireInstructions : project.stepInstructions)
+        }
+        .sheet(isPresented: $isStuck) { TroubleView(project: project, catalog: catalog) }
+        .sheet(isPresented: $isSimulating) {
+            if let simulation = Simulation(project) { SimulatorView(project: project, simulation: simulation) }
+        }
+        .task(id: project.id) {
+            // Each project gets its own folder, so two with the same name don't mix.
+            codeFile = try? project.writeCode(to: .temporaryDirectory.appendingPathComponent("Code/\(project.id)"))
+        }
         // Hands are busy while building, so keep the screen on.
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
@@ -113,7 +132,7 @@ struct ProjectView: View {
 
     private var parts: some View {
         let missing = project.missing(from: kit.counts)
-        let listed = project.parts.filter { $0.board != nil }, extras = project.parts.filter { $0.board == nil }
+        let listed = project.parts.filter { $0.board != nil }
         return VStack(alignment: .leading, spacing: 14) {
             ForEach(listed, id: \.ref) { part in
                 if let board = part.board.flatMap({ catalog[$0] }) {
@@ -124,6 +143,7 @@ struct ProjectView: View {
                                 PartTile(board: board, owned: need == nil, width: 72, height: 60)
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(part.name + (part.quantity > 1 ? " ×\(part.quantity)" : "")).font(.headline)
+                                    if let note = part.note { Text(note).font(.footnote).foregroundStyle(Theme.muted) }
                                     Label(need == nil ? "You have this" : "You need \(need!.count)",
                                           systemImage: need == nil ? "checkmark.circle.fill" : "cart")
                                         .font(.footnote).foregroundStyle(need == nil ? Theme.mint : .orange)
@@ -145,21 +165,30 @@ struct ProjectView: View {
                     }
                 }
             }
-            if !extras.isEmpty {
+            if !project.extras.isEmpty {
                 Divider().overlay(Theme.edge)
                 Text("You also need").font(.headline)
-                ForEach(extras, id: \.ref) { part in
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        Image(systemName: WiringMap.icon(part.name)).foregroundStyle(Theme.mint).frame(width: 24)
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(part.name + (part.quantity > 1 ? " ×\(part.quantity)" : ""))
-                            if let note = part.note { Text(note).font(.footnote).foregroundStyle(Theme.muted) }
+                ForEach(project.extras, id: \.ref) { part in
+                    let key = "extra-\(part.ref)", hasIt = workshop.isDone(key, in: project)
+                    Button { withAnimation(.snappy(duration: 0.25)) { workshop.toggle(key, in: project) } } label: {
+                        HStack(alignment: .firstTextBaseline, spacing: 12) {
+                            Image(systemName: hasIt ? "checkmark.circle.fill" : "circle").font(.title3).foregroundStyle(hasIt ? Theme.mint : Theme.muted).frame(width: 24)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(part.name + (part.quantity > 1 ? " ×\(part.quantity)" : ""))
+                                if let note = part.note { Text(note).font(.footnote).foregroundStyle(Theme.muted) }
+                            }
+                            .multilineTextAlignment(.leading)
+                            Spacer(minLength: 0)
                         }
+                        .frame(minHeight: 40).contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityValue(hasIt ? "You have this" : "You need this")
                 }
             }
             if let others = project.alternatives, !others.isEmpty {
-                Text("Also works with \(others.compactMap { catalog[$0]?.name }.formatted(.list(type: .or))).")
+                Text(others.contains("rpi-5") ? "Works with any Raspberry Pi that has the 40-pin header."
+                     : "Also works with \(others.compactMap { catalog[$0]?.name }.formatted(.list(type: .or))).")
                     .font(.footnote).foregroundStyle(Theme.muted)
             }
         }
@@ -175,11 +204,12 @@ struct ProjectView: View {
         let groups = Dictionary(grouping: shown) { project.wires[$0].part }.sorted { $0.value[0] < $1.value[0] }
         return VStack(alignment: .leading, spacing: 18) {
             HStack {
-                Text(focus.flatMap { project.part($0)?.name }.map { "Wires for \($0)" } ?? "Tap each wire when it's connected")
+                Text(focus.flatMap { project.part($0)?.name }.map { "Wires for \($0)" } ?? "Tap each wire once it's connected")
                     .font(.subheadline).foregroundStyle(Theme.muted)
                 Spacer(minLength: 0)
                 if focus != nil { Button("Show all") { withAnimation { focus = nil } }.font(.subheadline.weight(.semibold)).foregroundStyle(Theme.mint) }
             }
+            readAloud("Read the wires to me", .wiring)
             ForEach(groups, id: \.key) { ref, wires in
                 VStack(alignment: .leading, spacing: 10) {
                     Text(project.part(ref)?.name ?? ref).font(.headline)
@@ -249,6 +279,7 @@ struct ProjectView: View {
                 Text(progress.formatted(.percent.precision(.fractionLength(0)))).font(.caption.bold()).monospacedDigit()
                     .foregroundStyle(Theme.muted)
             }
+            readAloud("Read the steps to me", .steps)
             ForEach(project.steps.indices, id: \.self) { index in
                 let key = "step-\(index)", isDone = workshop.isDone(key, in: project)
                 Button { withAnimation(.snappy(duration: 0.25)) { workshop.toggle(key, in: project) } } label: {
@@ -281,6 +312,29 @@ struct ProjectView: View {
         .padding(16).frame(maxWidth: .infinity, alignment: .leading).panel()
     }
 
+    private func readAloud(_ title: String, _ page: Page) -> some View {
+        Button { reading = page } label: { chip(title, "speaker.wave.2") }.buttonStyle(.plain)
+            .accessibilityHint("Shows one at a time in large type and reads it aloud")
+    }
+
+    /// Help for a project that's built but doesn't behave.
+    private var stuck: some View {
+        Button { isStuck = true } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "stethoscope").font(.title2).foregroundStyle(Theme.mint).frame(width: 32)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Why isn't it working?").font(.headline)
+                    Text("Find a loose wire, a wrong setting or a mistake in the code").font(.footnote).foregroundStyle(Theme.muted)
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(Theme.muted)
+            }
+            .padding(16).panel(radius: 18).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
     // MARK: Code
 
     private var code: some View {
@@ -293,7 +347,7 @@ struct ProjectView: View {
                     UIPasteboard.general.string = project.code
                     copied = true
                 } label: { chip(copied ? "Copied" : "Copy", copied ? "checkmark" : "doc.on.doc") }
-                ShareLink(item: project.code, subject: Text(project.title)) { chip("Send to computer", "square.and.arrow.up") }
+                if let codeFile { ShareLink(item: codeFile) { chip("Send .\(project.language.fileExtension) file", "square.and.arrow.up") } }
             }
             .buttonStyle(.plain)
             .task(id: copied) {
@@ -301,26 +355,38 @@ struct ProjectView: View {
                 try? await Task.sleep(for: .seconds(2))
                 copied = false
             }
+            if Simulation(project) != nil {
+                Button { isSimulating = true } label: { chip("Try it in a simulator", "play.laptopcomputer") }.buttonStyle(.plain)
+            }
             ScrollView(.horizontal, showsIndicators: false) {
-                Text(Self.highlighted(project.code)).font(.system(size: 12.5, design: .monospaced)).lineSpacing(3)
+                Text(Self.highlighted(project.code, project.language)).font(.system(size: 12.5, design: .monospaced)).lineSpacing(3)
                     .textSelection(.enabled).fixedSize().padding(14)
             }
             .background(Color.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 14))
-            Text(project.isGenerated ? "AI wrote this code and nobody has tested it. Read it before you upload it." : "Upload it from the Arduino IDE on a computer.")
+            Text(project.isGenerated ? "AI wrote this code and nobody has tested it. Read it before you run it." : uploadHint)
                 .font(.footnote).foregroundStyle(Theme.muted)
         }
         .padding(16).frame(maxWidth: .infinity, alignment: .leading).panel()
     }
 
+    private var uploadHint: String {
+        switch project.language {
+        case .arduino: "Upload it from the Arduino IDE on a computer."
+        case .python: "Save it on the Raspberry Pi and run it with python3."
+        case .microPython: "Run it from the Thonny editor on a computer."
+        }
+    }
+
     /// Dim the comments so the instructions stand out.
-    static func highlighted(_ code: String) -> AttributedString {
+    static func highlighted(_ code: String, _ language: Controller.Language = .arduino) -> AttributedString {
+        let marker = language == .arduino ? "//" : "#"
         var result = AttributedString()
         let lines = code.split(separator: "\n", omittingEmptySubsequences: false)
         for (index, line) in lines.enumerated() {
             // Leave web addresses alone.
-            let comment = line.range(of: "//").flatMap { $0.lowerBound > line.startIndex && line[line.index(before: $0.lowerBound)] == ":" ? nil : $0.lowerBound }
+            let comment = line.range(of: marker).flatMap { $0.lowerBound > line.startIndex && line[line.index(before: $0.lowerBound)] == ":" ? nil : $0.lowerBound }
             var plain = AttributedString(line[..<(comment ?? line.endIndex)])
-            plain.foregroundColor = line.hasPrefix("#") ? Color(red: 0.78, green: 0.57, blue: 1) : Color(white: 0.92)
+            plain.foregroundColor = line.hasPrefix("#") || (language != .arduino && (line.hasPrefix("import ") || line.hasPrefix("from "))) ? Color(red: 0.78, green: 0.57, blue: 1) : Color(white: 0.92)
             result += plain
             if let comment {
                 var note = AttributedString(line[comment...])
@@ -372,6 +438,7 @@ struct ProjectView: View {
 struct IdeaField: View {
     @Binding var text: String
     let prompt: String
+    var label = "Send idea"
     let send: () -> Void
     @FocusState private var isTyping: Bool
     private var isEmpty: Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
@@ -395,7 +462,7 @@ struct IdeaField: View {
                     .frame(width: 48, height: 48).contentShape(Rectangle())
             }
             .buttonStyle(.plain).disabled(isEmpty)
-            .accessibilityLabel("Send idea")
+            .accessibilityLabel(label)
         }
         .background(Color.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 24))
         .overlay { RoundedRectangle(cornerRadius: 24).strokeBorder(isTyping ? Theme.mint.opacity(0.7) : Theme.edge) }

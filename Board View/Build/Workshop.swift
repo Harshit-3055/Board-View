@@ -10,12 +10,16 @@ final class Workshop: ObservableObject {
     /// What the AI is doing right now, or nil when it's idle.
     @Published private(set) var working: String?
     @Published var problem: String?
+    /// A finished plan that hasn't been opened yet, because it arrived while another screen was open.
+    @Published var unopened: Project?
+    /// An idea to put in the Build tab, picked on a part's page.
+    @Published var draft: String?
 
     var hasKey: Bool { key != nil }
     private let key: String?
     let builtIn: [Project]
     let catalog: Catalog
-    private let file: URL
+    private var file: ProjectFile
     private let defaults: UserDefaults
     private var task: Task<Void, Never>?
     private static let doneKey = "projectProgress"
@@ -26,19 +30,35 @@ final class Workshop: ObservableObject {
         self.key = key
         self.builtIn = builtIn
         self.defaults = defaults
-        file = folder.appendingPathComponent("Projects.json")
-        saved = (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode([Project].self, from: $0) } ?? []
+        var file = ProjectFile(url: folder.appendingPathComponent("Projects.json"))
+        saved = file.load()
+        self.file = file
         done = defaults.data(forKey: Self.doneKey).flatMap { try? JSONDecoder().decode([String: Set<String>].self, from: $0) } ?? [:]
     }
 
     /// Built-in projects, closest to ready first.
-    func suggestions(for kit: [String: Int]) -> [(project: Project, missing: [Project.Need])] {
-        let rows = builtIn.map { (project: $0, missing: $0.missing(from: kit)) }
+    func suggestions(for kit: [String: Int]) -> [(project: Project, missing: Shortage)] {
+        let rows = builtIn.map { (project: $0, missing: shortage($0, kit: kit)) }
         guard !kit.isEmpty else { return rows }
-        return rows.enumerated().sorted {
-            let a = $0.element.missing.reduce(0) { $0 + $1.count }, b = $1.element.missing.reduce(0) { $0 + $1.count }
-            return (a, $0.offset) < (b, $1.offset)
-        }.map(\.element)
+        return rows.enumerated().sorted { ($0.element.missing.count, $0.offset) < ($1.element.missing.count, $1.offset) }.map(\.element)
+    }
+
+    func shortage(_ project: Project, kit: [String: Int]) -> Shortage {
+        Shortage(parts: project.missing(from: kit), extras: project.extras.filter { !isDone("extra-\($0.ref)", in: project) })
+    }
+
+    /// Built-in and saved projects that use a part.
+    func projects(using id: String) -> [Project] { (saved + builtIn).filter { $0.uses(id) } }
+
+    /// Ask the AI why a project doesn't work.
+    func diagnose(_ problem: String, project: Project) async throws -> Diagnosis {
+        guard let key else { throw GeminiError.noKey }
+        return try await Gemini(key: key, catalog: catalog).diagnose(problem, project: project, unticked: loose(in: project).map { project.describe($0) })
+    }
+
+    /// Wires that aren't ticked as connected.
+    func loose(in project: Project) -> [Project.Wire] {
+        project.wires.indices.filter { !isDone("wire-\($0)", in: project) }.map { project.wires[$0] }
     }
 
     func ask(_ idea: String, kit: [String: Int], changing project: Project? = nil, finished: @escaping (Project) -> Void) {
@@ -73,6 +93,7 @@ final class Workshop: ObservableObject {
     func delete(_ project: Project) {
         saved.removeAll { $0.id == project.id }
         done[project.id] = nil
+        if unopened?.id == project.id { unopened = nil }
         store()
         storeProgress()
     }
@@ -84,8 +105,9 @@ final class Workshop: ObservableObject {
         storeProgress()
     }
 
+    /// Untick the steps and wires, but keep what someone already has.
     func reset(_ project: Project) {
-        done[project.id] = nil
+        done[project.id] = done[project.id]?.filter { $0.hasPrefix("extra-") }
         storeProgress()
     }
 
@@ -96,8 +118,7 @@ final class Workshop: ObservableObject {
     }
 
     private func store() {
-        try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try? JSONEncoder().encode(saved).write(to: file, options: .atomic)
+        do { try file.save(saved) } catch { problem = "The project couldn't be saved. Check that this iPhone has free storage." }
     }
 
     private func storeProgress() {

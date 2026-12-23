@@ -23,6 +23,8 @@ final class Scanner: ObservableObject {
     @Published private(set) var paused = false
     @Published private(set) var torch = false
     @Published private(set) var canLight = false
+    @Published private(set) var zoom: CGFloat = 1
+    static let zoomRange: ClosedRange<CGFloat> = 1...5
 
     private let catalog: Catalog
     private let engine = CameraEngine()
@@ -35,6 +37,8 @@ final class Scanner: ObservableObject {
     init(catalog: Catalog) {
         self.catalog = catalog
         source = hasCamera ? .camera : .sample(0)
+        // Get the model ready while the camera starts, so the first scan doesn't wait for it.
+        if hasCamera { engine.loadDetector(catalog) }
     }
 
     func setActive(_ value: Bool) {
@@ -71,6 +75,22 @@ final class Scanner: ObservableObject {
                 self.torch = enabled
             }
         }
+    }
+
+    /// Pause on the last analyzed frame and return its picture and what was found in it.
+    func freeze() async -> (image: CGImage, result: ScanResult)? {
+        if source == .camera, !paused { togglePause() }
+        // The camera hands over its last frame a moment after it stops.
+        for _ in 0..<60 where still == nil && paused { try? await Task.sleep(for: .milliseconds(25)) }
+        guard let still, case .ready(let result) = state else { return nil }
+        return (still, result)
+    }
+
+    func setZoom(_ factor: CGFloat, smoothly: Bool = false) {
+        let factor = min(max(factor, Self.zoomRange.lowerBound), Self.zoomRange.upperBound)
+        guard factor != zoom else { return }
+        zoom = factor
+        engine.setZoom(factor, smoothly: smoothly)
     }
 
     private func stopCamera(freeze: Bool = false) {
@@ -122,7 +142,7 @@ final class Scanner: ObservableObject {
         do {
             let (image, result) = try await Task.detached(priority: .userInitiated) {
                 let cropped = try Detector.photo(from: data)
-                let result = try Detector(catalog: catalog).analyzePhoto(CIImage(cgImage: cropped))
+                let result = try Detector(catalog: catalog, units: Detector.fastestReady).analyzePhoto(CIImage(cgImage: cropped))
                 return (cropped, result)
             }.value
             guard current == token else { return }
@@ -158,6 +178,9 @@ private final class CameraEngine: NSObject, AVCaptureVideoDataOutputSampleBuffer
     private var isLoading = false
     private var blackSince: Double?
     private var hasRebuilt = false
+    private var zoom: CGFloat = 1
+    /// The camera's own zoom factor that looks like 1×. It's 2 when an ultra-wide lens is part of the camera.
+    private var baseZoom: CGFloat = 1
 
     override init() {
         super.init()
@@ -186,13 +209,18 @@ private final class CameraEngine: NSObject, AVCaptureVideoDataOutputSampleBuffer
     func start(catalog: Catalog, emit: @escaping (ScanState, Bool) -> Void) {
         queue.async { [self] in
             do {
-                if camera == nil { try configure() }
+                if camera == nil {
+                    // The plain lens is enough if the close-up camera can't be set up.
+                    do { try configure() } catch { try configure(closeUp: false) }
+                    prepareLens()
+                }
                 detector?.reset()
                 run += 1
                 frames = 0
                 lastTime = -.infinity
                 send = emit
                 if !session.isRunning { session.startRunning() }
+                applyZoom()
                 log.notice("Session running: \(self.session.isRunning), preset \(self.session.sessionPreset.rawValue, privacy: .public)")
                 if session.isRunning { loadDetector(catalog) }
                 else { emit(.failure("The camera couldn’t start. Try again."), false) }
@@ -200,26 +228,40 @@ private final class CameraEngine: NSObject, AVCaptureVideoDataOutputSampleBuffer
         }
     }
 
-    /// Preparing the model can take over 30 seconds after an install, so the camera never waits for it.
-    private func loadDetector(_ catalog: Catalog) {
-        guard detector == nil, !isLoading else { return }
-        isLoading = true
-        let began = ProcessInfo.processInfo.systemUptime
-        DispatchQueue.global(qos: .userInitiated).async { [self] in
-            let loaded = Result {
-                (try Detector(catalog: catalog), PrintReader(catalog: catalog, usesShapes: Detector.modelURL != nil))
-            }
-            queue.async { [self] in
-                isLoading = false
-                switch loaded {
-                case .success(let (newDetector, newReader)):
-                    detector = newDetector
-                    reader = newReader
-                    log.notice("Detector ready after \(ProcessInfo.processInfo.systemUptime - began) s")
-                case .failure(let error):
-                    log.error("Detector failed to load: \(error.localizedDescription, privacy: .public)")
-                    send?(.failure(error.localizedDescription), false)
-                    send = nil
+    /// Preparing the model for the Neural Engine can take over 30 seconds, so start on the CPU and switch when it's ready.
+    func loadDetector(_ catalog: Catalog) {
+        queue.async { [self] in
+            guard detector == nil, !isLoading else { return }
+            isLoading = true
+            let began = ProcessInfo.processInfo.systemUptime
+            func elapsed() -> String { String(format: "%.1f s", ProcessInfo.processInfo.systemUptime - began) }
+            DispatchQueue.global(qos: .userInitiated).async { [self] in
+                let loaded = Result {
+                    (try Detector(catalog: catalog, units: Detector.fastestReady), PrintReader(catalog: catalog, usesShapes: Detector.modelURL != nil))
+                }
+                queue.async { [self] in
+                    isLoading = false
+                    switch loaded {
+                    case .success(let (newDetector, newReader)):
+                        detector = newDetector
+                        reader = newReader
+                        log.notice("Detector ready on the CPU after \(elapsed(), privacy: .public)")
+                    case .failure(let error):
+                        log.error("Detector failed to load: \(error.localizedDescription, privacy: .public)")
+                        send?(.failure(error.localizedDescription), false)
+                        send = nil
+                    }
+                }
+                guard case .success = loaded else { return }
+                do {
+                    try Detector.prepareFastModel()
+                    queue.async { [self] in
+                        try? detector?.useFastModel()
+                        log.notice("Detector switched to the Neural Engine after \(elapsed(), privacy: .public)")
+                    }
+                } catch {
+                    // The CPU keeps working, only slower.
+                    log.error("Fast model failed to load: \(error.localizedDescription, privacy: .public)")
                 }
             }
         }
@@ -254,10 +296,46 @@ private final class CameraEngine: NSObject, AVCaptureVideoDataOutputSampleBuffer
         return enabled
     }
 
-    private func configure(preset: AVCaptureSession.Preset = .hd1280x720) throws {
+    func setZoom(_ factor: CGFloat, smoothly: Bool) {
+        queue.async { [self] in
+            zoom = factor
+            applyZoom(smoothly: smoothly)
+        }
+    }
+
+    private func applyZoom(smoothly: Bool = false) {
+        guard let camera, (try? camera.lockForConfiguration()) != nil else { return }
+        defer { camera.unlockForConfiguration() }
+        let factor = min(max(baseZoom * zoom, camera.minAvailableVideoZoomFactor), camera.maxAvailableVideoZoomFactor)
+        if smoothly { camera.ramp(toVideoZoomFactor: factor, withRate: 8) }
+        else { camera.videoZoomFactor = factor }
+    }
+
+    /// Focus on nearby parts, and start from the usual 1× view.
+    private func prepareLens() {
+        guard let camera else { return }
+        baseZoom = camera.isVirtualDevice ? camera.virtualDeviceSwitchOverVideoZoomFactors.first.map { CGFloat(truncating: $0) } ?? 1 : 1
+        if (try? camera.lockForConfiguration()) != nil {
+            if camera.isFocusModeSupported(.continuousAutoFocus) { camera.focusMode = .continuousAutoFocus }
+            if camera.isAutoFocusRangeRestrictionSupported { camera.autoFocusRangeRestriction = .near }
+            camera.unlockForConfiguration()
+        }
+        applyZoom()
+        log.notice("Lens \(camera.localizedName, privacy: .public), 1x at \(self.baseZoom), closest focus \(camera.minimumFocusDistance) mm")
+    }
+
+    /// A camera that switches to its ultra-wide lens for close-ups, when that lens can focus.
+    private static var closeUpCamera: AVCaptureDevice? {
+        guard let camera = AVCaptureDevice.default(.builtInDualWideCamera, for: .video, position: .back),
+              let wide = camera.constituentDevices.first(where: { $0.deviceType == .builtInUltraWideCamera }),
+              wide.isFocusModeSupported(.continuousAutoFocus) else { return nil }
+        return camera
+    }
+
+    private func configure(preset: AVCaptureSession.Preset = .hd1280x720, closeUp: Bool = true) throws {
         let unavailable = NSError(domain: "BoardView.Camera", code: 1,
                                   userInfo: [NSLocalizedDescriptionKey: "A rear camera is required. Try a photo instead."])
-        guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back)
+        guard let device = (closeUp ? Self.closeUpCamera : nil) ?? AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back)
         else { throw unavailable }
         let input = try AVCaptureDeviceInput(device: device)
         session.beginConfiguration()
@@ -277,13 +355,14 @@ private final class CameraEngine: NSObject, AVCaptureVideoDataOutputSampleBuffer
         camera = device
     }
 
-    /// Set the camera up again with a different video format, once, if it only sends black frames.
+    /// Set the camera up again with the plain lens and another video format, once, if it only sends black frames.
     private func rebuild() {
         log.notice("Only black frames for 3 s, so setting the camera up again")
         let wasLit = camera?.isTorchActive == true
         session.stopRunning()
         do {
-            try configure(preset: .high)
+            try configure(preset: .high, closeUp: false)
+            prepareLens()
             session.startRunning()
             if wasLit { _ = changeLight(true) }
             log.notice("Session running: \(self.session.isRunning), preset \(self.session.sessionPreset.rawValue, privacy: .public)")

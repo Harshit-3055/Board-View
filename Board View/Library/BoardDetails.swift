@@ -25,7 +25,11 @@ struct BoardDetails: View {
 struct BoardProfile: View {
     let board: Board
     let catalog: Catalog
+    @EnvironmentObject private var kit: Kit
+    @EnvironmentObject private var workshop: Workshop
     @ViewState private var diagram = false
+    @ViewState private var project: Project?
+    @ViewState private var showsAllProjects = false
 
     private var pinoutURL: URL? {
         guard let part = board.pinout else { return nil }
@@ -93,14 +97,25 @@ struct BoardProfile: View {
                     }
                 }
 
+                PartQuestions(board: board, catalog: catalog)
+
+                projects
+
                 if !board.projects.isEmpty {
-                    VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 12) {
                         heading("Project ideas")
-                        ForEach(board.projects, id: \.self) { project in
-                            HStack(alignment: .firstTextBaseline, spacing: 13) {
-                                Image(systemName: "lightbulb").foregroundStyle(Theme.mint)
-                                Text(project).lineSpacing(3)
+                        ForEach(board.projects, id: \.self) { idea in
+                            Button { workshop.draft = Self.request(idea, with: board) } label: {
+                                HStack(alignment: .firstTextBaseline, spacing: 13) {
+                                    Image(systemName: "lightbulb").foregroundStyle(Theme.mint)
+                                    Text(idea).lineSpacing(3).multilineTextAlignment(.leading)
+                                    Spacer(minLength: 0)
+                                    Image(systemName: "arrow.up.right").font(.footnote.bold()).foregroundStyle(Theme.muted)
+                                }
+                                .padding(15).panel(radius: 16).contentShape(Rectangle())
                             }
+                            .buttonStyle(.plain)
+                            .accessibilityHint("Puts this idea in the Build tab")
                         }
                     }
                 }
@@ -143,6 +158,7 @@ struct BoardProfile: View {
             }
             ToolbarItem(placement: .topBarTrailing) { BookmarkButton(board: board) }
         }
+        .sheet(item: $project) { ProjectView(project: $0, catalog: catalog) }
         .sheet(isPresented: $diagram) {
             NavigationStack {
                 Group {
@@ -159,6 +175,33 @@ struct BoardProfile: View {
             }
             .presentationDetents([.large])
         }
+    }
+
+    /// Built-in and saved projects with this part, closest to ready first.
+    @ViewBuilder private var projects: some View {
+        let rows = workshop.projects(using: board.id).map { (project: $0, missing: workshop.shortage($0, kit: kit.counts)) }
+            .enumerated().sorted { ($0.element.missing.count, $0.offset) < ($1.element.missing.count, $1.offset) }.map(\.element)
+        if !rows.isEmpty {
+            VStack(alignment: .leading, spacing: 13) {
+                heading("Used in \(rows.count) \(rows.count == 1 ? "project" : "projects")")
+                ForEach(rows.prefix(showsAllProjects ? rows.count : 3), id: \.project.id) { row in
+                    Button { project = row.project } label: {
+                        ProjectCard(project: row.project, missing: row.missing, progress: workshop.progress(row.project), catalog: catalog, showsNeeds: !kit.items.isEmpty)
+                    }
+                    .buttonStyle(.plain)
+                }
+                if rows.count > 3, !showsAllProjects {
+                    Button("Show all \(rows.count)") { withAnimation { showsAllProjects = true } }
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.mint).frame(minHeight: 40)
+                }
+            }
+        }
+    }
+
+    /// An idea from the catalog as a request, naming the part if the idea doesn't.
+    static func request(_ idea: String, with board: Board) -> String {
+        let text = idea.hasSuffix(".") ? String(idea.dropLast()) : idea
+        return text.localizedCaseInsensitiveContains(board.name) ? text : "\(text), using the \(board.name)"
     }
 
     private var hero: some View {

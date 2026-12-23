@@ -3,6 +3,7 @@ import SwiftUI
 /// From an idea or a drawer of parts to something you can build.
 struct BuildView: View {
     let catalog: Catalog
+    let isShown: Bool
     let open: (Board) -> Void
     let scan: () -> Void
     @EnvironmentObject private var kit: Kit
@@ -15,7 +16,7 @@ struct BuildView: View {
     var body: some View {
         let rows = workshop.suggestions(for: kit.counts)
         let ready = kit.items.isEmpty ? [] : rows.filter { $0.missing.isEmpty }
-        let close = kit.items.isEmpty ? [] : rows.filter { $0.missing.reduce(0) { $0 + $1.count } == 1 }
+        let close = kit.items.isEmpty ? [] : rows.filter { $0.missing.count == 1 }
         let rest = rows.filter { row in !ready.contains { $0.project.id == row.project.id } && !close.contains { $0.project.id == row.project.id } }
         ScrollView {
             VStack(alignment: .leading, spacing: 26) {
@@ -23,7 +24,7 @@ struct BuildView: View {
                 ideas
                 workbench
                 if !workshop.saved.isEmpty {
-                    section("Your projects", workshop.saved.map { ($0, $0.missing(from: kit.counts)) })
+                    section("Your projects", workshop.saved.map { ($0, workshop.shortage($0, kit: kit.counts)) })
                 }
                 if !ready.isEmpty { section("Ready to build", ready.map { ($0.project, $0.missing) }) }
                 if !close.isEmpty { section("One part away", close.map { ($0.project, $0.missing) }) }
@@ -35,7 +36,23 @@ struct BuildView: View {
         .scrollDismissesKeyboard(.interactively)
         .sheet(isPresented: $picking) { PartPicker(catalog: catalog) }
         .sheet(isPresented: $explaining) { AIInfo() }
-        .sheet(item: $selected) { ProjectView(project: $0, catalog: catalog) }
+        .sheet(item: $selected, onDismiss: openFinished) { ProjectView(project: $0, catalog: catalog) }
+        .onChange(of: isShown) { openFinished() }
+        .onChange(of: workshop.unopened) { openFinished() }
+        .onChange(of: workshop.draft, initial: true) { _, draft in
+            guard let draft else { return }
+            idea = draft
+            selected = nil
+            picking = false
+            workshop.draft = nil
+        }
+    }
+
+    /// Open a finished plan, unless something else is on screen. The tab shows a dot until then.
+    private func openFinished() {
+        guard isShown, selected == nil, !picking, !explaining, let project = workshop.unopened else { return }
+        workshop.unopened = nil
+        selected = project
     }
 
     // MARK: Ideas
@@ -103,7 +120,7 @@ struct BuildView: View {
     private func ask(_ text: String) {
         workshop.ask(text, kit: kit.counts) { project in
             idea = ""
-            selected = project
+            workshop.unopened = project
         }
     }
 
@@ -179,6 +196,27 @@ struct BuildView: View {
             .background { Mat() }
             .clipShape(RoundedRectangle(cornerRadius: 24))
             .overlay { RoundedRectangle(cornerRadius: 24).strokeBorder(Theme.edge) }
+            if !kit.items.isEmpty { basics }
+        }
+    }
+
+    /// Almost every project needs these, and they're easy to forget.
+    @ViewBuilder private var basics: some View {
+        let missing = Board.basics.filter { kit.count($0) == 0 }.compactMap { catalog[$0] }
+        if !missing.isEmpty {
+            VStack(alignment: .leading, spacing: 9) {
+                Text("Do you have these too?").font(.subheadline).foregroundStyle(Theme.muted)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(missing) { board in
+                            chip(Board.packs.contains(board.id) && !board.name.hasSuffix("s") ? board.name + "s" : board.name, "plus") {
+                                withAnimation(.snappy(duration: 0.25)) { kit.add(board.id) }
+                            }
+                            .accessibilityLabel("Add \(board.name) to My Parts")
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -193,20 +231,20 @@ struct BuildView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .overlay(alignment: .topTrailing) { if count > 1 { CountBadge(count: count) } }
+        .overlay(alignment: .topTrailing) { if count > 1, !Board.packs.contains(board.id) { CountBadge(count: count) } }
         .contextMenu {
             Button { kit.add(board.id) } label: { Label("Add one", systemImage: "plus") }
             Button { kit.remove(board.id) } label: { Label("Remove one", systemImage: "minus") }
             Button(role: .destructive) { withAnimation { kit.set(board.id, to: 0) } } label: { Label("Remove from My Parts", systemImage: "trash") }
         }
         .transition(.scale(scale: 0.6).combined(with: .opacity))
-        .accessibilityLabel("\(board.name), \(count) owned")
+        .accessibilityLabel(Board.packs.contains(board.id) ? board.name : "\(board.name), \(count) owned")
         .accessibilityHint("Shows details. Touch and hold to change the number")
     }
 
     // MARK: Projects
 
-    private func section(_ title: String, _ rows: [(Project, [Project.Need])]) -> some View {
+    private func section(_ title: String, _ rows: [(Project, Shortage)]) -> some View {
         VStack(alignment: .leading, spacing: 13) {
             Text(title).font(.title3.bold()).accessibilityAddTraits(.isHeader)
             ForEach(rows, id: \.0.id) { project, missing in
@@ -221,7 +259,7 @@ struct BuildView: View {
 
 struct ProjectCard: View {
     let project: Project
-    let missing: [Project.Need]
+    let missing: Shortage
     let progress: Double
     let catalog: Catalog
     let showsNeeds: Bool
@@ -234,7 +272,7 @@ struct ProjectCard: View {
         VStack(alignment: .leading, spacing: 13) {
             HStack(spacing: -10) {
                 ForEach(boards.prefix(4)) { board in
-                    PartTile(board: board, owned: !showsNeeds || !missing.contains { $0.id == board.id }, width: 64, height: 54)
+                    PartTile(board: board, owned: !showsNeeds || !missing.parts.contains { $0.id == board.id }, width: 64, height: 54)
                 }
                 Spacer(minLength: 0)
                 if progress > 0 {
@@ -265,8 +303,8 @@ struct ProjectCard: View {
     }
 
     private var status: some View {
-        let count = missing.reduce(0) { $0 + $1.count }
-        let name = missing.first.flatMap { catalog[$0.id]?.name } ?? "part"
+        let count = missing.count
+        let name = missing.parts.first.flatMap { catalog[$0.id]?.name } ?? missing.extras.first?.name ?? "part"
         let text = count == 0 ? "Ready to build" : count == 1 ? "Needs \(name)" : "Needs \(count) parts"
         return Text(text).font(.caption.bold()).lineLimit(1)
             .foregroundStyle(count == 0 ? Theme.ink : .orange)
@@ -287,7 +325,7 @@ struct AIInfo: View {
                     Text("Google's AI picks the parts, wiring, steps and code. This app then checks the wiring for mistakes. AI can still be wrong, so compare each pin with your own parts.")
                         .foregroundStyle(Theme.muted).lineSpacing(3)
                     VStack(alignment: .leading, spacing: 14) {
-                        note("paperplane", "The idea you type and your parts list are sent to Google. Scans and photos never are.")
+                        note("paperplane", "The idea you type and your parts list are sent to Google. If you ask why a project doesn't work, so are its wiring and code. Scans and photos never are.")
                         note("eye", "Google may use what you type to improve its products, and people may read it. Leave out personal details.")
                         note("person.badge.shield.checkmark", "Google requires people using Gemini here to be 18 or older.")
                         note("bolt", "The built-in projects don't use AI and work offline.")

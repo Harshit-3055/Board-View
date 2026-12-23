@@ -195,7 +195,7 @@ struct BoardRow: View {
                 Text(board.name).font(.headline).foregroundStyle(.white)
                 Text(board.kind).font(.footnote).foregroundStyle(Theme.muted)
                 if kit.count(board.id) > 0 {
-                    Label("\(kit.count(board.id)) in My Parts", systemImage: "checkmark.circle.fill")
+                    Label(Board.packs.contains(board.id) ? "In My Parts" : "\(kit.count(board.id)) in My Parts", systemImage: "checkmark.circle.fill")
                         .font(.caption.weight(.semibold)).foregroundStyle(Theme.mint)
                 }
             }

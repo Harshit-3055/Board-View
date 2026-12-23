@@ -28,13 +28,20 @@ import CoreML
             compiled = try MLModel.compileModel(at: package)
         }
         defer { if let compiled { try? FileManager.default.removeItem(at: compiled) } }
-        guard !arguments.isEmpty else {
+        guard !arguments.isEmpty, arguments != ["--test-set"] else {
             print("Usage: check-photo [--model BoardDetector.mlpackage] photo1.jpg [photo2.jpg ...]")
+            print("       check-photo [--model BoardDetector.mlpackage] --test-set folder")
             return
         }
         let catalog = Catalog(profiles: profiles, modelLabels: labels)
-        let detector = try Detector(catalog: catalog, modelURL: compiled)
+        // Set FAST_START=1 to use the CPU, as the app does right after it opens.
+        let isQuick = ProcessInfo.processInfo.environment["FAST_START"] == "1"
+        let detector = try Detector(catalog: catalog, modelURL: compiled, units: isQuick ? .cpuOnly : .all)
         print(compiled == nil ? "Printed names only" : "Object detector and printed names")
+        if arguments[0] == "--test-set" {
+            try evaluate(folder: URL(fileURLWithPath: arguments[1]), with: detector, catalog: catalog)
+            return
+        }
         for path in arguments {
             try autoreleasepool {
                 let url = URL(fileURLWithPath: path)

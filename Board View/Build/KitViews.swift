@@ -18,6 +18,17 @@ struct OwnControl: View {
                         .overlay { Capsule().strokeBorder(Theme.mint.opacity(0.4)) }
                 }
                 .accessibilityLabel("I have this. Add \(board.name) to My Parts")
+            } else if Board.packs.contains(board.id) {
+                // The number doesn't matter for things sold in packs.
+                Button { change { kit.set(board.id, to: 0) } } label: {
+                    Label("In My Parts", systemImage: "checkmark")
+                        .font(.subheadline.weight(.semibold))
+                        .padding(.horizontal, 16).frame(minHeight: 44)
+                        .foregroundStyle(Theme.ink)
+                        .background(Theme.mint, in: Capsule())
+                }
+                .accessibilityLabel("\(board.name) is in My Parts")
+                .accessibilityHint("Removes it")
             } else {
                 HStack(spacing: 2) {
                     step("minus", "Remove one \(board.name)") { kit.remove(board.id) }
@@ -112,7 +123,8 @@ struct PartPicker: View {
 
     private func tile(_ board: Board) -> some View {
         let count = kit.count(board.id)
-        return Button { withAnimation(.snappy(duration: 0.22)) { kit.add(board.id) } } label: {
+        let isPack = Board.packs.contains(board.id)
+        return Button { withAnimation(.snappy(duration: 0.22)) { isPack ? kit.set(board.id, to: count > 0 ? 0 : 1) : kit.add(board.id) } } label: {
             VStack(spacing: 8) {
                 BoardArt(board: board).frame(height: 62).padding(.horizontal, 10)
                 Text(board.name).font(.caption.weight(.medium)).multilineTextAlignment(.center)
@@ -127,9 +139,16 @@ struct PartPicker: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .overlay(alignment: .topTrailing) { if count > 0 { CountBadge(count: count).padding(6).allowsHitTesting(false) } }
-        .overlay(alignment: .topLeading) {
+        .overlay(alignment: .topTrailing) {
             if count > 0 {
+                Group {
+                    if isPack { Image(systemName: "checkmark.circle.fill").font(.title3).foregroundStyle(Theme.ink, Theme.mint) } else { CountBadge(count: count) }
+                }
+                .padding(6).allowsHitTesting(false)
+            }
+        }
+        .overlay(alignment: .topLeading) {
+            if count > 0, !isPack {
                 Button { withAnimation(.snappy(duration: 0.22)) { kit.remove(board.id) } } label: {
                     Image(systemName: "minus").font(.caption.bold()).foregroundStyle(.white)
                         .frame(width: 26, height: 26).background(.black.opacity(0.65), in: Circle())
@@ -140,8 +159,8 @@ struct PartPicker: View {
             }
         }
         .sensoryFeedback(.impact(weight: .light), trigger: count)
-        .accessibilityLabel("\(board.name), \(count) owned")
-        .accessibilityHint("Adds one to My Parts")
+        .accessibilityLabel(isPack ? "\(board.name), \(count > 0 ? "owned" : "not owned")" : "\(board.name), \(count) owned")
+        .accessibilityHint(isPack ? "Adds or removes it" : "Adds one to My Parts")
     }
 }
 
