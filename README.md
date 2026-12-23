@@ -14,6 +14,8 @@
   <img src="https://img.shields.io/badge/dependencies-none-6BF8AD?style=flat-square&labelColor=0B0D0F" alt="No dependencies">
 </p>
 
+There's also a [website version](https://github.com/Harshit-3055/board-view-web), which scans parts in the browser on phones and computers. Harshit Agrawal made the app and the website, and Shreya Singh trained the recognition model.
+
 **Jump to:** [Features](#features) · [Getting started](#getting-started) · [Scanning](#how-scanning-works) · [Build tab](#how-the-build-tab-works) · [Gemini](#how-gemini-plans-a-project) · [Wiring checker](#the-wiring-checker) · [Accuracy](#accuracy) · [Code](#project-structure)
 
 ## The app at a glance
